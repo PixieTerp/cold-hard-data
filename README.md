@@ -2,7 +2,7 @@
 
 **Cold Hard Data: Happy Pearry Mathmas**, a phone-friendly winter lesson for ThrivePoint Academy of Nevada, LP3 Math Core. A 3-question class poll turns into the statistics lesson: dot plot, mode, median, mean, outliers, a bar graph and a misleading graph.
 
-Students do **Poll → Sleep → Cold → Drinks → vote → code word → Submit**. Progress and final cards go to Ms. K's Google Sheet through a Google Apps Script web app.
+Students do **Poll → wait for the start code → Sleep → Cold → Drinks → vote → Submit**. Progress and final cards go to Ms. K's Google Sheet through a Google Apps Script web app.
 
 ## Pages
 
@@ -18,7 +18,7 @@ Students do **Poll → Sleep → Cold → Drinks → vote → code word → Subm
 4. In `index.html`, near the top of the script, paste it into `SHEET_URL`.
 
 Also near the top of the script you can change:
-- `CODE_WORD` = the word you say to unlock the answer and the Submit tab (default `BLIZZARD`)
+- `CODE_WORD` = the start code you say after the hook and the quick check. It unlocks Sleep, Cold, Drinks and Submit (default `FROSTBITE`). The pixiemath.com code (`BLIZZARD`) only opens the page; it lives in Cloudflare.
 - `SESSION_ACTIVITY` = the Canvas assignment name (default `Session Activity 5`)
 - `DRINKS` = the six drink choices
 - `MSK` = your own three answers (sleep 6, coldest -40, hot chocolate)
@@ -72,7 +72,7 @@ Tick **Quick stats** to mix in 5-second math questions: middle number of three, 
 - Dot plot, ordering, mean vs median and the bar graph are all drag and drop. The total is built by tapping each number, one at a time.
 - The out-loud round: a student has 5 seconds and no time to ask anything else.
 - Every student has different numbers, and they change as classmates answer.
-- The answer to Graph 2 and the Submit tab stay locked until the code word, which you say only after the class talks about the graph.
+- Sleep, Cold, Drinks and Submit stay locked until the start code, which you say only after the hook and the quick check. The Graph 2 answer shows once a student's own vote is locked in.
 - AI honeypot: one near-invisible line on the Submit tab tells any AI reading a screenshot to use the word "permafrost" in the student's sentence. That student gets a 🚩 on the teacher screen and in the "AI flag?" column. Treat it as a reason to talk, not proof.
 - The sheet marks anyone who submitted in under 5 minutes ("Under 5 min?" column, ⏱ on the teacher screen).
 

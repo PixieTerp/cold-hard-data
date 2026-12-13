@@ -239,7 +239,13 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
     </div>
     <div id="inBox" hidden>
       <div class="doneb"><div class="donet" style="font-size:clamp(26px,7vw,38px)">You're in ✓</div><p class="donep">Ms. K can see you. Your answers are locked into the class data.</p></div>
-      <div class="flow"><a href="#sleep">Next: Sleep →</a></div>
+      <div class="wait" id="startBox">
+        <h2>Eyes on Ms. K's screen</h2>
+        <p>She will explain, ask a few quick questions, then give you the code to start.</p>
+        <div class="row" style="justify-content:center"><input type="text" id="code" autocomplete="off" autocapitalize="characters" aria-label="Start code" placeholder="start code" style="text-transform:uppercase;width:11em"><button id="unlock">Start</button></div>
+        <p class="fb n" id="codeMsg" aria-live="polite"></p>
+      </div>
+      <div class="flow" id="startFlow" hidden><a href="#sleep">Start: Sleep →</a></div>
     </div>
   </section>
 
@@ -348,13 +354,6 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
       <div class="center" style="margin-top:10px"><button id="voteBtn" class="bigbtn" style="font-size:22px;min-height:56px;padding:14px">LOCK IN MY VOTE</button><p class="fb" id="fb-vote" aria-live="polite"></p></div>
     </div>
 
-    <div class="wait" id="codeBox" hidden>
-      <h2>Vote is in. Now listen for the code word.</h2>
-      <p>Ms. K says it after the class talks about Graph 2. It unlocks the answer and the Submit tab.</p>
-      <div class="row" style="justify-content:center"><input type="text" id="code" autocomplete="off" autocapitalize="characters" aria-label="Code word" style="text-transform:uppercase;width:11em"><button id="unlock">Unlock</button></div>
-      <p class="fb n" id="codeMsg" aria-live="polite"></p>
-    </div>
-
     <div class="card done" id="reveal" hidden>
       <h2 id="revHead"></h2>
       <p id="revText"></p>
@@ -364,7 +363,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
   </section>
 
   <!-- ---------- SUBMIT ---------- -->
-  <section id="v-locked" hidden><div class="wait"><h2>🔒 Locked</h2><p>Vote on Graph 2 in the <a href="#drinks">Drinks</a> tab, then type Ms. K's code word there.</p></div></section>
+  <section id="v-locked" hidden><div class="wait"><h2>🔒 Locked</h2><p>Ms. K gives you the start code after the quick questions. Type it on the <a href="#poll">Poll</a> tab.</p></div></section>
   <section id="v-submit" hidden>
     <div class="doneb" id="doneBox" hidden>
       <div class="donet">SUBMITTED! ✓</div>
@@ -400,7 +399,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
   <div class="box">
     <h2>Who's in <span class="count" id="tCount">0</span></h2>
     <div class="who" id="tWho"></div>
-    <p class="legend">Newest first. Tap a name to call on that student. <b>S</b> = Sleep tab parts done (out of 6), <b>C</b> = Cold (out of 3), <b>D</b> = Drinks (out of 2). 🗳 = voted on Graph 2, 🔓 = typed the code word, ✅ = submitted. 🚩 red = took the AI bait. ⏱ orange = submitted in under 5 minutes, or missed 2+ out-loud questions. Signals, not proof.</p>
+    <p class="legend">Newest first. Tap a name to call on that student. <b>S</b> = Sleep tab parts done (out of 6), <b>C</b> = Cold (out of 3), <b>D</b> = Drinks (out of 2). 🗳 = voted on Graph 2, 🔓 = typed the start code, ✅ = submitted. 🚩 red = took the AI bait. ⏱ orange = submitted in under 5 minutes, or missed 2+ out-loud questions. Signals, not proof.</p>
     <p id="tStatus" class="note" aria-live="polite"></p>
     <div class="row"><button id="newSession" class="plain">New session (clear the names)</button>
       <label class="row" style="font-weight:700;gap:6px"><input type="checkbox" id="tSeed" style="width:22px;height:22px"> Add the starter data (8 made-up answers)</label></div>
@@ -408,7 +407,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
   </div>
 
   <div class="tq">
-    <h2>Hook: two cities, almost the same average. Same closet?</h2>
+    <h2>1. Hook: two cities, almost the same average. Same closet?</h2>
     <p class="note">The average temperature of each month, in °F. Each dot is one month (J = January, and so on).</p>
     <p class="city">🗽 New York</p><div id="hNY"></div>
     <p class="city">🌉 San Francisco, California</p><div id="hSF"></div>
@@ -416,26 +415,15 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
     <div id="hText"></div>
   </div>
 
-  <div class="box qf">
-    <h2>Out loud: 5 seconds each</h2>
-    <div class="qfname" id="qName">Tap Next to call on someone</div>
-    <div class="qfpic" id="qPic"></div>
-    <div class="qfq" id="qText">New York, San Francisco, or both?</div>
-    <div class="timer" id="qTimer">5</div>
-    <div class="qfa" id="qAns"></div>
-    <div class="tbtns"><button class="nx" id="qNext">Next question</button><button class="gd" id="qGood" disabled>✓ Got it</button><button class="ms" id="qMiss" disabled>✗ Missed</button><button class="plain" id="qShow" disabled>Show answer</button></div>
-    <div class="q" style="justify-items:center"><span class="lab note">Ask about:</span><div class="pick" id="qKinds" style="justify-content:center"><label><input type="checkbox" value="closet"><span>The closet (NY, SF or both)</span></label><label><input type="checkbox" value="stats"><span>Quick stats</span></label></div></div>
-  </div>
-
   <div class="tq">
-    <h2>1. Hours of sleep last night <span class="note" id="tN1"></span></h2>
+    <h2>2. Hours of sleep last night <span class="note" id="tN1"></span></h2>
     <div id="tSleep"></div><p class="axlab">hours</p>
     <div class="row" style="margin-top:8px"><button class="plain" data-show="mode">Show the mode</button><button class="plain" data-show="median">Show the median</button><button class="plain" data-show="mean">Show the mean</button></div>
     <div id="tSleepStats"></div>
   </div>
 
   <div class="tq">
-    <h2>2. Coldest temperature ever, °F <span class="note" id="tN2"></span></h2>
+    <h2>3. Coldest temperature ever, °F <span class="note" id="tN2"></span></h2>
     <div class="story" id="tStory">Ms. K's dot: <b>-40°</b> in Russia. The orange one, all alone on the left.</div>
     <div id="tCold"></div><p class="axlab">degrees Fahrenheit (°F)</p>
     <div class="row" style="margin-top:8px"><button class="plain" id="tTog">Take the outlier out</button><button class="plain" id="tFact">-40 fun fact</button></div>
@@ -443,23 +431,38 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
     <div class="story" id="tFactBox" hidden><b>-40°F = -40°C</b><br>It is the one temperature where both thermometers show the same number.</div>
   </div>
 
+  <div class="box qf">
+    <h2>4. Quick check: call on someone</h2>
+    <p class="note">Out loud or in chat. Tap Got it or Missed.</p>
+    <div class="qfname" id="qName">Tap Next to call on someone</div>
+    <div class="qfpic" id="qPic"></div>
+    <div class="qfq" id="qText">What is the median?</div>
+    <div class="timer" id="qTimer">5</div>
+    <div class="qfa" id="qAns"></div>
+    <div class="tbtns"><button class="nx" id="qNext">Next question</button><button class="gd" id="qGood" disabled>✓ Got it</button><button class="ms" id="qMiss" disabled>✗ Missed</button><button class="plain" id="qShow" disabled>Show answer</button></div>
+    <div class="q" style="justify-items:center"><span class="lab note">Ask about:</span><div class="pick" id="qKinds" style="justify-content:center"><label><input type="checkbox" value="words"><span>Words: mean, median...</span></label><label><input type="checkbox" value="stats"><span>Quick math</span></label><label><input type="checkbox" value="closet"><span>The closet (NY, SF or both)</span></label></div></div>
+    <div class="q" style="justify-items:center"><span class="lab note">Seconds to answer:</span><div class="pick" id="qSecs" style="justify-content:center"><label><input type="radio" name="qsecs" value="5"><span>5</span></label><label><input type="radio" name="qsecs" value="10"><span>10</span></label><label><input type="radio" name="qsecs" value="15"><span>15</span></label></div></div>
+  </div>
+
+  <div class="wait">
+    <h2>5. Quick check done? Give them the start code:</h2>
+    <p class="note">It unlocks Sleep, Cold, Drinks and Submit on their screens.</p>
+    <button id="showCode">Show the start code</button>
+    <p class="bigcode" id="tCode" hidden></p>
+  </div>
   <div class="tq">
-    <h2>3. Winter drink <span class="note" id="tN3"></span></h2>
+    <h2>6. Winter drink <span class="note" id="tN3"></span></h2>
     <div class="hb" id="tDrinks"></div>
   </div>
 
   <div class="tq">
-    <h2>Graph 2: what is wrong with it?</h2>
+    <h2>7. Graph 2: what is wrong with it?</h2>
+    <p class="note">Students see the answer as soon as their own vote is locked in. Reveal the class votes here and talk about it.</p>
     <div class="two"><div><div class="gph" id="tMis"></div></div>
       <div><div id="tVoteWait"><p class="stat">Votes in: <span id="tVotes">0</span></p><button id="tReveal">Reveal the votes and the honest graph</button></div>
         <div id="tRevealBox" hidden><div class="tally" id="tTally"></div><div class="gph" id="tHonest"></div><p class="axlab">Same votes, side numbers start at 0</p></div></div></div>
   </div>
 
-  <div class="wait">
-    <h2>Class talked about Graph 2? Give them the code word:</h2>
-    <button id="showCode">Show code word</button>
-    <p class="bigcode" id="tCode" hidden></p>
-  </div>
   <p class="center"><button id="dClear" class="plain" style="font-size:13px;min-height:36px;padding:6px 12px">Start with empty class data</button> <span class="note" id="dNote">Class answers stay from session to session and keep adding up.</span></p>
 </main>
 
@@ -468,7 +471,8 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
 const $=id=>document.getElementById(id);
 /* ===== SETTINGS: change these lines ===== */
 const SHEET_URL="https://script.google.com/macros/s/AKfycbyniun0Lb65pPsVMN7ejcvyHhvDmExfBxLSJM2_Q008gCrhSFr9PjBP-EbsxJE2_koaYw/exec";                         // paste the Apps Script web app URL (ends in /exec)
-const CODE_WORD="BLIZZARD";                 // the word you say out loud to unlock the answer and the Submit tab
+const CODE_WORD="FROSTBITE";                // the start code: say it after the hook and the quick check. It unlocks Sleep, Cold, Drinks and Submit.
+/* The pixiemath.com code (BLIZZARD) only opens this page. It lives in Cloudflare, not here. */
 const SESSION_ACTIVITY="Session Activity 5";// the Canvas assignment name
 const BAIT=/permafrost/i;                   // the hidden AI-bait word (see README)
 const DRINKS=[["Hot chocolate","☕"],["Iced coffee","🧊"],["Energy drink","⚡"],["Soda","🥤"],["Boba","🧋"],["Water","💧"]];   // the drink choices
@@ -485,6 +489,8 @@ const DN=DRINKS.map(d=>d[0]);
 const MON=["J","F","M","A","M","J","J","A","S","O","N","D"];
 const NY=[34,36,43,54,63,72,78,76,69,58,48,39],SF=[52,54,56,56,58,60,60,62,63,62,57,53];
 /* the closet: cold = you need it when a month averages under 45°, hot = over 70°, mild = in between */
+/* quick-check words: the question and the answer you are listening for */
+const WORDS=[["What is the mean?","The average: add them all up, then divide by how many there are."],["What is the median?","The middle number, once you line them up in order."],["What is the mode?","The answer that shows up the most."],["What is an outlier?","A number far away from all the others."],["What is another word for mean?","Average."],["To find the median, what do you do first?","Put the numbers in order, smallest to biggest."],["One crazy number gets added. Which one moves more: the mean or the median?","The mean. The median barely moves."],["New York and San Francisco have almost the same average. So what is different?","The spread: New York goes from 34° to 78°, San Francisco only from 52° to 63°."],["What is the range?","Biggest minus smallest. It shows how spread out the data is."]];
 const CLOSET=[["🧥","Puffer coat","cold"],["🧤","Gloves","cold"],["🧣","Scarf","cold"],["🥾","Snow boots","cold"],["🩳","Shorts","hot"],["🩴","Flip-flops","hot"],["👖","Jeans","mild"],["👟","Sneakers","mild"],["🧶","Hoodie or sweater","mild"],["🕶️","Sunglasses","mild"]];
 const CLOSET_WHY={cold:"NEW YORK only. New York has months that average in the 30s. San Francisco's coldest month averages 52°.",hot:"NEW YORK only. New York's July averages 78°. San Francisco never averages above 63°.",mild:"BOTH. Both cities have plenty of months in the 50s and 60s."};
 const VOTES=[["a","The bars are the wrong colors"],["b","The numbers on the side do not start at 0"],["c","Nothing is wrong. That drink really is that far ahead"],["d","The drinks are in the wrong order"]];
@@ -539,7 +545,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
 /* ===================== TEACHER SCREEN ===================== */
   $("student").hidden=true;$("teacher").hidden=false;$("heroSub").textContent="Teacher screen. Share it on Google Meet.";
   const TK="cold-teacher-v1";let T={};try{T=JSON.parse(localStorage.getItem(TK)||"{}")}catch(e){}
-  if(T.seed==null)T.seed=true;T.oral=T.oral||{};T.asked=T.asked||{};T.kinds=T.kinds&&T.kinds.length?T.kinds:["closet"];
+  if(T.seed==null)T.seed=true;T.oral=T.oral||{};T.asked=T.asked||{};T.kinds=T.kinds&&T.kinds.length?T.kinds:["words"];T.secs=+T.secs||5;
   const tsave=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}};
   const DEMO=QS.has("demo")||location.hash==="#teacher-demo";
   let live=[],subs=[],data=[],show={},out=false,revealed=false,sig="";
@@ -582,8 +588,9 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
       (hook.spread?`<p class="stat">New York: ${Math.min(...NY)}° to ${Math.max(...NY)}° = ${r(NY)}° apart<br>San Francisco: ${Math.min(...SF)}° to ${Math.max(...SF)}° = ${r(SF)}° apart <small>Biggest minus smallest is called the range. It tells you how spread out the data is. The average hides it.</small></p>`:"")}
   $("hMean").addEventListener("click",()=>{hook.mean=!hook.mean;drawHook()});$("hSpread").addEventListener("click",()=>{hook.spread=!hook.spread;drawHook()});
   /* ----- out-loud questions ----- */
-  let cur=null,left=5,tick=null;
+  let cur=null,left=T.secs,tick=null;
   function genQ(){const kind=T.kinds[rnd(0,T.kinds.length-1)];
+    if(kind==="words"){let w,g=0;do{w=WORDS[rnd(0,WORDS.length-1)];g++}while(g<50&&cur&&cur.q===w[0]);return {pic:"",q:w[0],a:w[1]}}
     if(kind==="closet"){let it;do{it=CLOSET[rnd(0,CLOSET.length-1)]}while(cur&&cur.q.startsWith(it[1]));return {pic:it[0],q:`${it[1]}: New York, San Francisco, or both?`,a:CLOSET_WHY[it[2]]}}
     const t=rnd(0,3);
     if(t===0){const a=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3);return {pic:"",q:`Middle number of ${a.join(", ")}?`,a:`${sorted(a)[1]}. In order: ${sorted(a).join(", ")}. That middle number is the median.`}}
@@ -597,7 +604,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
     const parts=(name||"").trim().split(/\s+/).filter(Boolean),first=parts[0]||"Anyone";
     $("qName").textContent=parts.length>1?first+" "+parts[parts.length-1][0].toUpperCase()+".":first;$("qName").classList.add("called");
     $("qPic").textContent=cur.pic;$("qText").textContent=cur.q;$("qAns").textContent="";
-    ["qGood","qMiss","qShow"].forEach(i=>$(i).disabled=false);left=5;fmtT();
+    ["qGood","qMiss","qShow"].forEach(i=>$(i).disabled=false);left=T.secs;fmtT();
     tick=setInterval(()=>{left--;fmtT();if(left<=0)clearInterval(tick)},1000)}
   function reveal(){if(!cur)return;clearInterval(tick);$("qAns").textContent=cur.a;["qGood","qMiss","qShow"].forEach(i=>$(i).disabled=true)}
   function mark(ok){if(!cur)return;const c=cur;reveal();if(!c.name)return;const k=c.name.trim().toLowerCase();T.oral[k]=T.oral[k]||{ok:0,miss:0};T.oral[k][ok?"ok":"miss"]++;tsave();drawWho();
@@ -605,7 +612,9 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
   $("qNext").addEventListener("click",()=>ask());$("qGood").addEventListener("click",()=>mark(true));$("qMiss").addEventListener("click",()=>mark(false));$("qShow").addEventListener("click",reveal);
   $("tWho").addEventListener("click",e=>{const b=e.target.closest("[data-ask]");if(b){ask(b.dataset.ask);$("qText").scrollIntoView({block:"center",behavior:"smooth"})}});
   $("qKinds").querySelectorAll("input").forEach(i=>i.checked=T.kinds.includes(i.value));
-  $("qKinds").addEventListener("change",()=>{T.kinds=[...$("qKinds").querySelectorAll("input:checked")].map(i=>i.value);if(!T.kinds.length)T.kinds=["closet"];tsave()});
+  $("qKinds").addEventListener("change",()=>{T.kinds=[...$("qKinds").querySelectorAll("input:checked")].map(i=>i.value);if(!T.kinds.length)T.kinds=["words"];tsave()});
+  $("qSecs").querySelectorAll("input").forEach(i=>i.checked=+i.value===T.secs);
+  $("qSecs").addEventListener("change",e=>{T.secs=+e.target.value||5;tsave();if(!tick||left<=0){left=T.secs;fmtT()}});
   document.querySelectorAll("[data-show]").forEach(b=>b.addEventListener("click",()=>{show[b.dataset.show]=!show[b.dataset.show];drawData()}));
   $("tTog").addEventListener("click",()=>{out=!out;drawData()});
   $("tFact").addEventListener("click",()=>{$("tFactBox").hidden=!$("tFactBox").hidden});
@@ -769,7 +778,7 @@ function mountDrinks(){const c=counts(),H=Math.max(5,Math.max(...c)+1);
   $("barGrid").innerHTML=`<div class="yax">${y}<span>0</span></div>`+DRINKS.map(([n,e],i)=>{let cells="";for(let h=H;h>=1;h--)cells+=`<div class="cell" data-h="${h}"></div>`;return `<div class="barcol" data-i="${i}">${cells}<div class="zero" data-h="0"><em>${e}</em>${esc(n)}</div></div>`}).join("");
   drawBars();if(done("bars"))showBars();
   const p=misPick(S.snap.drink);$("misGraph").innerHTML=twoBar(p,false);
-  if(S.vote)showVoted();if(S.unlocked)showReveal()}
+  if(S.vote){showVoted();showReveal()}}
 function drawBars(){document.querySelectorAll("#barGrid .barcol").forEach(col=>{const h=+S.bars[col.dataset.i]||0;col.querySelectorAll(".cell").forEach(c=>c.classList.toggle("on",+c.dataset.h<=h))})}
 function setBar(e){if(done("bars"))return;const t=document.elementFromPoint(e.clientX,e.clientY),cell=t&&t.closest("[data-h]"),col=cell&&cell.closest(".barcol");if(!col)return;
   let h=+cell.dataset.h;if(e.type==="pointerdown"&&h>0&&(+S.bars[col.dataset.i]||0)===h)h--;   /* tap the top box again to take one off */
@@ -783,20 +792,20 @@ $("barBtn").addEventListener("click",()=>{const c=counts(),s=st("bars");let good
   if(!s.tries)s.first=good===DN.length;s.tries++;s.okN=Math.max(s.okN||0,good);
   if(good===DN.length){s.done=true;save();showBars()}else{$("fb-bars").className="fb n";$("fb-bars").textContent=`${good} of ${DN.length} bars are right. Fix the red ones.`;save()}
   summary();ping()});
-function showVoted(){document.querySelectorAll('input[name="vote"]').forEach(i=>{i.checked=i.value===S.vote;i.disabled=true});$("voteBtn").hidden=true;$("fb-vote").className="fb y";$("fb-vote").textContent="Vote locked in ✓";$("codeBox").hidden=!!S.unlocked}
+function showVoted(){document.querySelectorAll('input[name="vote"]').forEach(i=>{i.checked=i.value===S.vote;i.disabled=true});$("voteBtn").hidden=true;$("fb-vote").className="fb y";$("fb-vote").textContent="Vote locked in ✓"}
 $("voteBtn").addEventListener("click",()=>{const v=(document.querySelector('input[name="vote"]:checked')||{}).value;if(!v){$("fb-vote").className="fb n";$("fb-vote").textContent="Pick one first.";return}
-  S.vote=v;const s=st("vote");s.tries=1;s.done=true;s.first=v===RIGHT_VOTE;save();showVoted();summary();ping()});
-function showReveal(){const p=misPick(S.snap.drink),ok=S.vote===RIGHT_VOTE;$("codeBox").hidden=true;$("reveal").hidden=false;$("c-vote").classList.add("done");
+  S.vote=v;const s=st("vote");s.tries=1;s.done=true;s.first=v===RIGHT_VOTE;save();showVoted();showReveal();summary();ping();$("reveal").scrollIntoView({block:"start",behavior:"smooth"})});
+function showReveal(){const p=misPick(S.snap.drink),ok=S.vote===RIGHT_VOTE;$("reveal").hidden=false;$("c-vote").classList.add("done");
   $("revHead").textContent=ok?"You caught it ✓":"Here is the trick";
   $("revText").innerHTML=`The numbers on the side of Graph 2 do not start at 0. The bottom of the graph is cut off, so a lead of <b>${p.A[1]-p.B[1]} vote${p.A[1]-p.B[1]===1?"":"s"}</b> (${p.A[1]} to ${p.B[1]}) looks like a blowout. The numbers are true. The picture is not fair.`;
   $("revMis").innerHTML=twoBar(p,false);$("revHonest").innerHTML=twoBar(p,true)}
-function tryUnlock(){const m=$("codeMsg");if(!S.vote){m.textContent="Vote first.";return}
-  if($("code").value.trim().toUpperCase()===CODE_WORD.toUpperCase()){S.unlocked=true;save();m.textContent="";showReveal();ping();route();$("reveal").scrollIntoView({block:"start",behavior:"smooth"})}
-  else m.textContent="Not the code word. Listen for Ms. K!"}
+function tryUnlock(){const m=$("codeMsg");if(!S.joined){m.textContent="Tap I'M IN first.";return}
+  if($("code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"")===CODE_WORD.toUpperCase()){S.unlocked=true;save();m.textContent="";gate();ping();location.hash="#sleep"}
+  else m.textContent="Not the code. Listen for Ms. K!"}
 $("unlock").addEventListener("click",tryUnlock);$("code").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock()});
 
 /* ---------- sign in and poll ---------- */
-function gate(){const j=!!S.joined;$("inBox").hidden=!j;$("imIn").hidden=j;
+function gate(){const j=!!S.joined;$("inBox").hidden=!j;$("imIn").hidden=j;$("startBox").hidden=!!S.unlocked;$("startFlow").hidden=!S.unlocked;
   ["nm","pSleep","pTemp","clsOther"].forEach(i=>$(i).disabled=j);document.querySelectorAll('input[name="cls"],input[name="sem"],input[name="drink"]').forEach(i=>i.disabled=j)}
 function mountAll(){if(!S.snap)return;mountSleep();mountCold();mountDrinks()}
 $("imIn").addEventListener("click",async()=>{const m=$("inMsg");m.className="fb n";
@@ -816,7 +825,7 @@ function summary(){$("otherQ").hidden=S.cls!=="Other";
   const L=k=>Object.keys((S.b[k]||{}).locked||{}).length,d=(k,p)=>done(k)?p:0,ft=k=>{const b=S.b[k];return b&&b.tries?(b.first?"yes":"no"):""};
   const j=S.joined&&signed()?4:0;
   const rows=[["Sign in + poll",j,4,""],["Dot plot",L("dots"),9,ft("dots")],["Mode",d("mode",2),2,ft("mode")],["Line them up",done("order")?4:Math.floor(L("order")*4/9),4,ft("order")],["Median",d("median",2),2,ft("median")],["Mean",d("sum",2)+d("mean",3),5,ft("mean")],
-    ["Find the outlier",d("out",2),2,ft("out")],["What moved",L("move"),2,ft("move")],["Which is fair",d("fair",2),2,ft("fair")],["Bar graph",done("bars")?6:((S.b.bars||{}).okN||0),6,ft("bars")],["Graph 2 vote",S.vote?2:0,2,S.vote&&S.unlocked?(S.vote===RIGHT_VOTE?"yes":"no"):""]];
+    ["Find the outlier",d("out",2),2,ft("out")],["What moved",L("move"),2,ft("move")],["Which is fair",d("fair",2),2,ft("fair")],["Bar graph",done("bars")?6:((S.b.bars||{}).okN||0),6,ft("bars")],["Graph 2 vote",S.vote?2:0,2,S.vote?(S.vote===RIGHT_VOTE?"yes":"no"):""]];
   const got=sum(rows.map(r=>r[1])),tot=sum(rows.map(r=>r[2]));
   $("sScore").textContent=Math.round(got/tot*100)+"%";$("sCount").textContent=`${got} of ${tot} points`;
   const tb=$("sRows");tb.textContent="";rows.forEach(r=>{const tr=document.createElement("tr");[r[0],r[1]+"/"+r[2],r[3]].forEach((x,i)=>{const td=document.createElement("td");td.textContent=x;if(i)td.className="r";tr.appendChild(td)});tb.appendChild(tr)});
@@ -839,9 +848,10 @@ $("send").addEventListener("click",async()=>{const s=summary(),m=$("sent");m.cla
 /* ---------- tabs ---------- */
 const VIEWS=["poll","sleep","cold","drinks","submit"];
 function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"poll";
-  const needJoin=v!=="poll"&&!S.joined,locked=v==="submit"&&!needJoin&&!S.unlocked;
+  const needJoin=v!=="poll"&&!S.joined,locked=v!=="poll"&&!needJoin&&!S.unlocked;
   VIEWS.forEach(k=>$("v-"+k).hidden=needJoin||locked||k!==v);$("gate").hidden=!needJoin;$("v-locked").hidden=!locked;
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  const NM={sleep:"Sleep",cold:"Cold",drinks:"Drinks"};document.querySelectorAll("nav a").forEach(a=>{const n=NM[a.dataset.v];if(n){a.textContent=(S.unlocked?"":"🔒 ")+n;a.classList.toggle("locked",!S.unlocked)}});
   $("navSub").classList.toggle("locked",!S.unlocked);if(!S.submitted)$("navSub").textContent=(S.unlocked?"":"🔒 ")+"SUBMIT"}
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#teacher")){location.reload();return}unsel();route();scrollTo(0,0)});
 $("nm").value=S.name||"";$("why").value=S.why||"";$("clsOther").value=S.clsOther||"";

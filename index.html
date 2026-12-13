@@ -170,6 +170,16 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
 .tbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .tbtns .nx{background:var(--ice);color:#fff;font-size:19px}.tbtns .gd{background:var(--ok);color:#fff;font-size:19px}.tbtns .ms{background:var(--bad);color:#fff;font-size:19px}
 .city{font:900 20px/1.2 Archivo,sans-serif;margin:12px 0 0}
+.icrow{position:relative;margin:6px 20px 0}
+.icrow .ic{position:absolute;transform:translateX(-50%);font-size:30px;line-height:40px}
+@media(prefers-reduced-motion:no-preference){.icrow .ic.new{animation:pop .6s}@keyframes pop{0%{transform:translateX(-50%) scale(.2)}70%{transform:translateX(-50%) scale(1.3)}100%{transform:translateX(-50%) scale(1)}}}
+.closet{border-top:2px dashed var(--line);margin-top:16px;padding-top:12px}
+.closet h3{font:900 22px/1.2 Archivo,sans-serif;margin:0 0 4px}
+.closet .qfname.called{font-size:clamp(30px,4.5vw,56px)}.closet .qfpic{font-size:clamp(54px,7vw,80px)}.closet .qfq{font-size:clamp(22px,3.2vw,36px)}.closet .timer{font-size:clamp(40px,6vw,64px)}.closet .qfa{font-size:clamp(16px,2.2vw,22px)}
+.clos{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.clos b{font:900 18px/1.3 Archivo,sans-serif}
+.clos .items{font-size:34px;line-height:1.3;min-height:48px;letter-spacing:4px}
+.clos .cnt{font:900 26px/1 Archivo,sans-serif;color:var(--org);float:right}
 .plain{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
 .tq{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0}
 .tq h2{font:800 22px/1.2 Archivo,sans-serif;margin:0 0 10px}
@@ -413,6 +423,24 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
     <p class="city">🌉 San Francisco, California</p><div id="hSF"></div>
     <div class="row" style="margin-top:8px"><button class="plain" id="hMean">Show the averages</button><button class="plain" id="hSpread">Show the spread</button></div>
     <div id="hText"></div>
+    <div class="closet">
+      <h3>Closet sort</h3>
+      <p class="note">Call on someone: New York, San Francisco, or both? Then show the answer: the icon lands on the graph at the temperature you would wear it.</p>
+      <div class="qf">
+        <div class="qfname" id="cName">Tap Next item to call on someone</div>
+        <div class="qfpic" id="cPic"></div>
+        <div class="qfq" id="cText"></div>
+        <div class="timer" id="cTimer"></div>
+        <div class="qfa" id="cAns"></div>
+        <div class="tbtns"><button class="nx" id="cNext">Next item</button><button class="gd" id="cGood" disabled>✓ Got it</button><button class="ms" id="cMiss" disabled>✗ Missed</button><button class="plain" id="cShow" disabled>Show answer</button></div>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <div class="clos"><span class="cnt" id="cNYn">0</span><b>🗽 New York closet</b><div class="items" id="cNY"></div></div>
+        <div class="clos"><span class="cnt" id="cSFn">0</span><b>🌉 San Francisco closet</b><div class="items" id="cSF"></div></div>
+      </div>
+      <div class="story" style="margin-top:12px"><b style="font-size:1.1em;color:#fff">Which city needs the bigger closet? Why?</b> <button class="plain" id="cBigBtn" style="margin-left:8px">Show answer</button><div id="cBigAns" hidden style="margin-top:8px"></div></div>
+      <p style="margin:10px 0 0"><button class="plain" id="cReset" style="font-size:13px;min-height:36px;padding:6px 12px">Start the closet over</button></p>
+    </div>
   </div>
 
   <div class="tq">
@@ -440,7 +468,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
     <div class="timer" id="qTimer">5</div>
     <div class="qfa" id="qAns"></div>
     <div class="tbtns"><button class="nx" id="qNext">Next question</button><button class="gd" id="qGood" disabled>✓ Got it</button><button class="ms" id="qMiss" disabled>✗ Missed</button><button class="plain" id="qShow" disabled>Show answer</button></div>
-    <div class="q" style="justify-items:center"><span class="lab note">Ask about:</span><div class="pick" id="qKinds" style="justify-content:center"><label><input type="checkbox" value="words"><span>Words: mean, median...</span></label><label><input type="checkbox" value="stats"><span>Quick math</span></label><label><input type="checkbox" value="closet"><span>The closet (NY, SF or both)</span></label></div></div>
+    <div class="q" style="justify-items:center"><span class="lab note">Ask about:</span><div class="pick" id="qKinds" style="justify-content:center"><label><input type="checkbox" value="words"><span>Words: mean, median...</span></label><label><input type="checkbox" value="stats"><span>Quick math</span></label></div></div>
     <div class="q" style="justify-items:center"><span class="lab note">Seconds to answer:</span><div class="pick" id="qSecs" style="justify-content:center"><label><input type="radio" name="qsecs" value="5"><span>5</span></label><label><input type="radio" name="qsecs" value="10"><span>10</span></label><label><input type="radio" name="qsecs" value="15"><span>15</span></label></div></div>
   </div>
 
@@ -491,7 +519,8 @@ const NY=[34,36,43,54,63,72,78,76,69,58,48,39],SF=[52,54,56,56,58,60,60,62,63,62
 /* the closet: cold = you need it when a month averages under 45°, hot = over 70°, mild = in between */
 /* quick-check words: the question and the answer you are listening for */
 const WORDS=[["What is the mean?","The average: add them all up, then divide by how many there are."],["What is the median?","The middle number, once you line them up in order."],["What is the mode?","The answer that shows up the most."],["What is an outlier?","A number far away from all the others."],["What is another word for mean?","Average."],["To find the median, what do you do first?","Put the numbers in order, smallest to biggest."],["One crazy number gets added. Which one moves more: the mean or the median?","The mean. The median barely moves."],["New York and San Francisco have almost the same average. So what is different?","The spread: New York goes from 34° to 78°, San Francisco only from 52° to 63°."],["What is the range?","Biggest minus smallest. It shows how spread out the data is."]];
-const CLOSET=[["🧥","Puffer coat","cold"],["🧤","Gloves","cold"],["🧣","Scarf","cold"],["🥾","Snow boots","cold"],["🩳","Shorts","hot"],["🩴","Flip-flops","hot"],["👖","Jeans","mild"],["👟","Sneakers","mild"],["🧶","Hoodie or sweater","mild"],["🕶️","Sunglasses","mild"]];
+/* the closet: [icon, name, kind, the temperature (°F) where it sits on the graph] */
+const CLOSET=[["🧥","Puffer coat","cold",36],["🧤","Gloves","cold",38],["🧣","Scarf","cold",42],["🥾","Snow boots","cold",34],["🩳","Shorts","hot",76],["🩴","Flip-flops","hot",78],["👖","Jeans","mild",57],["👟","Sneakers","mild",61],["🧶","Hoodie","mild",54]];
 const CLOSET_WHY={cold:"NEW YORK only. New York has months that average in the 30s. San Francisco's coldest month averages 52°.",hot:"NEW YORK only. New York's July averages 78°. San Francisco never averages above 63°.",mild:"BOTH. Both cities have plenty of months in the 50s and 60s."};
 const VOTES=[["a","The bars are the wrong colors"],["b","The numbers on the side do not start at 0"],["c","Nothing is wrong. That drink really is that far ahead"],["d","The drinks are in the wrong order"]];
 const RIGHT_VOTE="b";
@@ -527,7 +556,9 @@ function coldPlot(el,vals,opts={}){const lo=opts.lo!=null?opts.lo:Math.floor((Ma
     return `<button class="${cls}" data-v="${d.v}" style="left:${pos(d.v)}%;bottom:${4+d.lv*37}px" ${opts.tap?"":"tabindex=-1"} aria-label="${d.v} degrees" title="${d.v}°">${opts.labels?opts.labels[d.i]:d.v}</button>`}).join("");
   const step=span>80?20:10;let ticks="";for(let t=lo;t<=hi;t+=step)ticks+=`<i style="left:${pos(t)}%"></i><span style="left:${pos(t)}%">${t}°</span>`;
   let mk="";if(opts.marks){const m=opts.marks;mk=`<div class="mks"><div class="mk mean" style="left:${pos(m.mean)}%">▲<br>mean ${deg(m.mean)}</div></div>`+(m.med==null?"":`<div class="mks"><div class="mk med" style="left:${pos(m.med)}%">▲<br>median ${deg(m.med)}</div></div>`)}
-  el.innerHTML=`<div class="tplot" style="height:${(top+1)*37+8}px">${dots}</div><div class="taxis">${ticks}</div>${mk}`;
+  let ic="";if(opts.icons&&opts.icons.length){const pl=[];let it=0;opts.icons.slice().sort((a,b)=>a.t-b.t).forEach(o=>{let lv=0;while(pl.some(p=>p.lv===lv&&Math.abs(pos(p.t)-pos(o.t))<gap))lv++;pl.push({...o,lv});it=Math.max(it,lv)});
+    ic=`<div class="icrow" style="height:${(it+1)*40}px">`+pl.map(o=>`<span class="ic${o.isNew?" new":""}" style="left:${pos(o.t)}%;bottom:${o.lv*40}px" title="${esc(o.n)}">${o.e}</span>`).join("")+`</div>`}
+  el.innerHTML=`${ic}<div class="tplot" style="height:${(top+1)*37+8}px">${dots}</div><div class="taxis">${ticks}</div>${mk}`;
   return {pos}}
 function moveMarks(el,pl,m){const a=el.querySelector(".mk.mean"),b=el.querySelector(".mk.med");if(!a||!b)return;
   a.style.left=pl.pos(m.mean)+"%";a.innerHTML="▲<br>mean "+deg(m.mean);b.style.left=pl.pos(m.med)+"%";b.innerHTML="▲<br>median "+deg(m.med)}
@@ -545,7 +576,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
 /* ===================== TEACHER SCREEN ===================== */
   $("student").hidden=true;$("teacher").hidden=false;$("heroSub").textContent="Teacher screen. Share it on Google Meet.";
   const TK="cold-teacher-v1";let T={};try{T=JSON.parse(localStorage.getItem(TK)||"{}")}catch(e){}
-  if(T.seed==null)T.seed=true;T.oral=T.oral||{};T.asked=T.asked||{};T.kinds=T.kinds&&T.kinds.length?T.kinds:["words"];T.secs=+T.secs||5;
+  if(T.seed==null)T.seed=true;T.oral=T.oral||{};T.asked=T.asked||{};T.kinds=(T.kinds||[]).filter(k=>k!=="closet");if(!T.kinds.length)T.kinds=["words"];T.secs=+T.secs||5;
   const tsave=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}};
   const DEMO=QS.has("demo")||location.hash==="#teacher-demo";
   let live=[],subs=[],data=[],show={},out=false,revealed=false,sig="";
@@ -582,7 +613,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
     const p=misPick(dr);$("tMis").innerHTML=twoBar(p,false);$("tHonest").innerHTML=twoBar(p,true)}
   /* ----- the hook ----- */
   let hook={};
-  function drawHook(){[["hNY",NY],["hSF",SF]].forEach(([id,a])=>coldPlot($(id),a,{lo:30,hi:80,labels:MON,hit:hook.spread?[Math.min(...a),Math.max(...a)]:[],marks:hook.mean?{mean:Math.round(mean(a))}:null}));
+  function drawHook(){[["hNY",NY,"ny"],["hSF",SF,"sf"]].forEach(([id,a,city])=>coldPlot($(id),a,{lo:30,hi:80,labels:MON,hit:hook.spread?[Math.min(...a),Math.max(...a)]:[],marks:hook.mean?{mean:Math.round(mean(a))}:null,icons:clIcons(city)}));
     const r=a=>Math.max(...a)-Math.min(...a);
     $("hText").innerHTML=(hook.mean?`<p class="stat">New York: ${Math.round(mean(NY))}° · San Francisco: ${Math.round(mean(SF))}° <small>Mean and average are the same thing. The two cities are only 2° apart.</small></p>`:"")+
       (hook.spread?`<p class="stat">New York: ${Math.min(...NY)}° to ${Math.max(...NY)}° = ${r(NY)}° apart<br>San Francisco: ${Math.min(...SF)}° to ${Math.max(...SF)}° = ${r(SF)}° apart <small>Biggest minus smallest is called the range. It tells you how spread out the data is. The average hides it.</small></p>`:"")}
@@ -621,6 +652,40 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
   $("tSeed").checked=!!T.seed;$("tSeed").addEventListener("change",()=>{T.seed=$("tSeed").checked;tsave();drawData()});
   $("tReveal").addEventListener("click",()=>{revealed=true;$("tVoteWait").hidden=true;$("tRevealBox").hidden=false;drawTally()});
   $("showCode").addEventListener("click",()=>{$("tCode").textContent=CODE_WORD;$("tCode").hidden=false;$("showCode").hidden=true});
+  /* ----- the closet sort (part of the hook) ----- */
+  const cityOf=i=>CLOSET[i][2]==="mild"?"both":"ny";
+  const newCloset=()=>({order:shuffle(CLOSET.map((c,i)=>i)),shown:[]});
+  if(!T.cl||!Array.isArray(T.cl.order)||T.cl.order.length!==CLOSET.length)T.cl=newCloset();
+  let cCur=null,cLeft=0,cTick=null,lastCalled="";
+  function clIcons(city){return (T.cl.shown||[]).filter(i=>city==="ny"||cityOf(i)==="both").map(i=>({t:CLOSET[i][3],e:CLOSET[i][0],n:CLOSET[i][1],isNew:!!(cCur&&cCur.i===i&&cCur.fresh)}))}
+  function drawCloset(){const sh=T.cl.shown,ny=sh,sf=sh.filter(i=>cityOf(i)==="both");
+    $("cNY").textContent=ny.map(i=>CLOSET[i][0]).join(" ");$("cSF").textContent=sf.map(i=>CLOSET[i][0]).join(" ");
+    $("cNYn").textContent=ny.length;$("cSFn").textContent=sf.length;
+    $("cNext").textContent=sh.length>=CLOSET.length?"All sorted ✓":"Next item";$("cNext").disabled=sh.length>=CLOSET.length&&!(cCur&&!cCur.done)}
+  function pickName(){const ps=people();if(!ps.length)return "";
+    const mn=Math.min(...ps.map(p=>T.asked[key(p)]||0)),pool=ps.filter(p=>(T.asked[key(p)]||0)===mn&&(ps.length<2||p.name!==lastCalled));
+    const name=(pool[rnd(0,pool.length-1)]||ps[0]).name,k=name.trim().toLowerCase();T.asked[k]=(T.asked[k]||0)+1;tsave();lastCalled=name;return name}
+  const shortName=name=>{const parts=(name||"").trim().split(/\s+/).filter(Boolean),first=parts[0]||"Anyone";return parts.length>1?first+" "+parts[parts.length-1][0].toUpperCase()+".":first};
+  const cFmt=()=>{$("cTimer").textContent=cLeft>0?cLeft:"Time!";$("cTimer").classList.toggle("over",cLeft<=0)};
+  function cAsk(name){clearInterval(cTick);const left=T.cl.order.filter(i=>!T.cl.shown.includes(i));if(!left.length)return;
+    name=name||pickName();cCur={i:left[0],name,done:false,fresh:false};
+    $("cName").textContent=shortName(name);$("cName").classList.add("called");$("cPic").textContent=CLOSET[cCur.i][0];
+    $("cText").textContent=`${CLOSET[cCur.i][1]}: New York, San Francisco, or both?`;$("cAns").textContent="";
+    ["cGood","cMiss","cShow"].forEach(i=>$(i).disabled=false);cLeft=T.secs;cFmt();cTick=setInterval(()=>{cLeft--;cFmt();if(cLeft<=0)clearInterval(cTick)},1000);drawCloset()}
+  function cReveal(){if(!cCur||cCur.done)return;clearInterval(cTick);const [e,n,kind,t]=CLOSET[cCur.i];cCur.done=true;cCur.fresh=true;
+    if(!T.cl.shown.includes(cCur.i))T.cl.shown.push(cCur.i);tsave();
+    const why=kind==="cold"?"New York's winter months get that cold. San Francisco's coldest month is 52°.":kind==="hot"?"New York's July averages 78°. San Francisco never gets above 63°.":"Both cities have months in the 50s and 60s.";
+    $("cAns").innerHTML=`<span class="${kind==="mild"?"y":"n"}">${kind==="mild"?"BOTH":"NEW YORK only"}</span>. You wear it around ${t}°. ${esc(why)}`;
+    ["cGood","cMiss","cShow"].forEach(i=>$(i).disabled=true);drawHook();drawCloset();cCur.fresh=false}
+  function cMark(ok){if(!cCur||cCur.done)return;const c=cCur;cReveal();if(!c.name)return;const k=c.name.trim().toLowerCase();T.oral[k]=T.oral[k]||{ok:0,miss:0};T.oral[k][ok?"ok":"miss"]++;tsave();drawWho();
+    if(SHEET_URL)fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"oral",name:c.name,q:"Closet: "+CLOSET[c.i][1],ok:ok?"yes":"no"})}).catch(()=>{})}
+  function resetCloset(){clearInterval(cTick);T.cl=newCloset();tsave();cCur=null;["cName","cPic","cText","cTimer","cAns"].forEach(i=>$(i).textContent="");$("cName").textContent="Tap Next item to call on someone";$("cName").classList.remove("called");
+    ["cGood","cMiss","cShow"].forEach(i=>$(i).disabled=true);$("cBigAns").hidden=true;drawHook();drawCloset()}
+  $("cNext").addEventListener("click",()=>cAsk());$("cShow").addEventListener("click",cReveal);$("cGood").addEventListener("click",()=>cMark(true));$("cMiss").addEventListener("click",()=>cMark(false));
+  let cArm=0;$("cReset").addEventListener("click",()=>{const b=$("cReset");if(Date.now()-cArm>4000){cArm=Date.now();b.textContent="Sure? Tap again";setTimeout(()=>{b.textContent="Start the closet over"},4000);return}cArm=0;b.textContent="Start the closet over";resetCloset()});
+  $("cBigBtn").addEventListener("click",()=>{const nyN=CLOSET.length,sfN=CLOSET.filter((c,i)=>cityOf(i)==="both").length;
+    $("cBigAns").innerHTML=`<b>New York: ${nyN} items. San Francisco: ${sfN}.</b><br>Almost the same average (56° and 58°), but New York's months spread from 34° to 78°, and San Francisco's only from 52° to 63°. Bigger spread, bigger closet. The average alone doesn't tell you that.`;$("cBigAns").hidden=!$("cBigAns").hidden});
+  $("newSession").addEventListener("click",resetCloset);
   $("newSession").addEventListener("click",()=>{T.since=Date.now();T.oral={};T.asked={};tsave();live=[];subs=[];revealed=false;$("tVoteWait").hidden=false;$("tRevealBox").hidden=true;drawWho();load()});   /* names only: the class data stays */
   let arm=0;$("dClear").addEventListener("click",()=>{const b=$("dClear");if(Date.now()-arm>4000){arm=Date.now();b.textContent="Sure? Tap again to empty the class data";setTimeout(()=>{b.textContent="Start with empty class data"},4000);return}
     arm=0;T.dSince=Date.now();tsave();data=[];sig="";drawData();b.textContent="Start with empty class data";$("dNote").textContent="Emptied on this screen. The old answers are still saved in the sheet."});
@@ -635,7 +700,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
       $("tStatus").textContent=`Updated ${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})} · refreshes every 5 s`;drawWho();
       const s2=JSON.stringify(data.map(x=>[x.name,x.sleep,x.temp,x.drink]));if(s2!==sig){sig=s2;drawData()}}
     catch(e){$("tStatus").textContent="Couldn't reach the sheet. Trying again..."}}
-  drawHook();fmtT();drawData();load();setInterval(load,5000);
+  drawHook();drawCloset();fmtT();drawData();load();setInterval(load,5000);
 } else {
 /* ===================== STUDENT PAGE ===================== */
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}

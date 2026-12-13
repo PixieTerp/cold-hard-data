@@ -58,14 +58,13 @@ Students can retry until right, so the score shows completion. The "1st try" col
 
 **Hook: two cities, almost the same average. Same closet?** The teacher screen shows the average temperature of each month for New York and San Francisco (NOAA 1991-2020 normals, rounded). Tap **Show the averages**: 56° and 58°, only 2° apart. Tap **Show the spread**: New York runs from 34° to 78° (44° apart), San Francisco from 52° to 63° (11° apart). Mean and average are the same word, so the average is not what is different. What is different is the spread (the range), and that is what decides the closet.
 
-**Out loud, 5 seconds each.** Tap **Next question** (or tap a name). The screen shows the student's name, a clothing picture and "New York, San Francisco, or both?" with a countdown. Tap **Got it** or **Missed**. The tally shows on the name and is saved in the "Out loud" tab of the sheet. This is the participation check.
+**Closet sort (in the hook).** Tap **Next item**: the screen calls a student by name and shows a clothing item, "New York, San Francisco, or both?" with a countdown. Tap **Got it** or **Missed** (or just **Show answer**). The answer shows, and the icon lands on the graph at the temperature you would wear it: on the New York graph, and on the San Francisco graph too if the answer is both. The two closets below fill up as you go. When they are done, ask "Which city needs the bigger closet?" and tap **Show answer**: New York 9 items, San Francisco 3.
 
 - Cold gear (puffer coat, gloves, scarf, snow boots): New York only.
 - Hot gear (shorts, flip-flops): also New York only. That is the surprise: New York's July averages 78°, San Francisco never averages above 63°.
-- Middle gear (jeans, sneakers, hoodie, sunglasses): both.
-- So New York needs everything, and San Francisco gets by with the middle. Bigger spread, bigger closet.
+- Middle gear (jeans, sneakers, hoodie): both.
 
-Tick **Quick stats** to mix in 5-second math questions: middle number of three, which number shows up most, mean of two numbers, which one is the outlier.
+**Quick check (section 4).** Tap **Next question** (or tap a name): easy word questions such as "What is the median?" with a 5, 10 or 15 second countdown. Tap **Got it** or **Missed**. Every Got it / Missed, closet sort included, shows on the student's name and is saved in the "Out loud" tab of the sheet. Tick **Quick math** to mix in 5-second math questions: middle number of three, which number shows up most, mean of two numbers, which one is the outlier.
 
 ## Why it is hard to cheat with AI
 

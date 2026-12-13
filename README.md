@@ -66,7 +66,9 @@ Students can retry until right, so the score shows completion. The "1st try" col
 - Hot gear (shorts, flip-flops): also New York only. That is the surprise: New York's July averages 78°, San Francisco never averages above 63°.
 - Middle gear (jeans, sneakers, hoodie): both.
 
-**Quick check (section 4).** Tap **Next question** (or tap a name): easy word questions such as "What is the median?" with a 5, 10 or 15 second countdown. Tap **Got it** or **Missed**. Every Got it / Missed, closet sort included, shows on the student's name and is saved in the "Out loud" tab of the sheet. Tick **Quick math** to mix in 5-second math questions: middle number of three, which number shows up most, mean of two numbers, which one is the outlier.
+**Quick check (section 4).** Tap **Next question** (or tap a name): easy word questions such as "What is the median?" with a 5, 10 or 15 second countdown. Tap **Got it** or **Missed**. Every Got it / Missed, closet sort included, shows on the student's name and is saved in the "Out loud" tab of the sheet. Tick **Quick math** to mix in 5-second math questions with numbers from 1 to 12 (only an outlier is bigger): put 3 numbers in order, median of 3 or 5, mode, mean of 2 or 3 numbers, range, which one is the outlier.
+
+**Marking:** Got it and Missed stay grey until you tap **Show answer**, so you can check the answer yourself before marking. This works the same in the closet sort.
 
 ## Why it is hard to cheat with AI
 

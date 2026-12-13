@@ -433,7 +433,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
         <div class="qfq" id="cText"></div>
         <div class="timer" id="cTimer"></div>
         <div class="qfa" id="cAns"></div>
-        <div class="tbtns"><button class="nx" id="cNext">Next item</button><button class="gd" id="cGood" disabled>✓ Got it</button><button class="ms" id="cMiss" disabled>✗ Missed</button><button class="plain" id="cShow" disabled>Show answer</button></div>
+        <div class="tbtns"><button class="nx" id="cNext">Next item</button><button class="plain" id="cShow" disabled>Show answer</button><button class="gd" id="cGood" disabled>✓ Got it</button><button class="ms" id="cMiss" disabled>✗ Missed</button></div>
       </div>
       <div class="two" style="margin-top:12px">
         <div class="clos"><span class="cnt" id="cNYn">0</span><b>🗽 New York closet</b><div class="items" id="cNY"></div></div>
@@ -462,13 +462,13 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
 
   <div class="box qf">
     <h2>4. Quick check: call on someone</h2>
-    <p class="note">Out loud or in chat. Tap Got it or Missed.</p>
+    <p class="note">Out loud or in chat. Tap Show answer, check it, then tap Got it or Missed.</p>
     <div class="qfname" id="qName">Tap Next to call on someone</div>
     <div class="qfpic" id="qPic"></div>
     <div class="qfq" id="qText">What is the median?</div>
     <div class="timer" id="qTimer">5</div>
     <div class="qfa" id="qAns"></div>
-    <div class="tbtns"><button class="nx" id="qNext">Next question</button><button class="gd" id="qGood" disabled>✓ Got it</button><button class="ms" id="qMiss" disabled>✗ Missed</button><button class="plain" id="qShow" disabled>Show answer</button></div>
+    <div class="tbtns"><button class="nx" id="qNext">Next question</button><button class="plain" id="qShow" disabled>Show answer</button><button class="gd" id="qGood" disabled>✓ Got it</button><button class="ms" id="qMiss" disabled>✗ Missed</button></div>
     <div class="q" style="justify-items:center"><span class="lab note">Ask about:</span><div class="pick" id="qKinds" style="justify-content:center"><label><input type="checkbox" value="words"><span>Words: mean, median...</span></label><label><input type="checkbox" value="stats"><span>Quick math</span></label></div></div>
     <div class="q" style="justify-items:center"><span class="lab note">Seconds to answer:</span><div class="pick" id="qSecs" style="justify-content:center"><label><input type="radio" name="qsecs" value="5"><span>5</span></label><label><input type="radio" name="qsecs" value="10"><span>10</span></label><label><input type="radio" name="qsecs" value="15"><span>15</span></label></div></div>
   </div>
@@ -520,6 +520,19 @@ const NY=[34,36,43,54,63,72,78,76,69,58,48,39],SF=[52,54,56,56,58,60,60,62,63,62
 /* Las Vegas (Harry Reid airport), NWS Las Vegas 1991-2020 normals, rounded. July to December = the months since the class got here. */
 const LV=[50,54,61,68,77,88,93,92,84,70,57,48],LV_HERE=[93,92,84,70,57,48];
 /* the closet: cold = you need it when a month averages under 45°, hot = over 70°, mild = in between */
+/* quick math: every number is 12 or less, except the outlier */
+const N12=()=>shuffle([1,2,3,4,5,6,7,8,9,10,11,12]);
+const QM=[
+  ()=>{const a=N12().slice(0,3);return {q:`Put in order, smallest first: ${a.join(", ")}`,a:`${sorted(a).join(", ")}. Putting them in order is the first step for the median.`}},
+  ()=>{const a=N12().slice(0,3);return {q:`Median of ${a.join(", ")}?`,a:`${sorted(a)[1]}. In order: ${sorted(a).join(", ")}. The middle one is the median.`}},
+  ()=>{const a=N12().slice(0,5);return {q:`Median of ${a.join(", ")}?`,a:`${sorted(a)[2]}. In order: ${sorted(a).join(", ")}. The middle one is the median.`}},
+  ()=>{const [x,y,z]=N12(),a=shuffle([x,x,y,z]);return {q:`Mode of ${a.join(", ")}?`,a:`${x}. It shows up twice. The mode is the one that shows up the most.`}},
+  ()=>{const [x,y,z,w]=N12(),a=shuffle([x,x,x,y,z,w].slice(0,5));return {q:`Mode of ${a.join(", ")}?`,a:`${x}. It shows up ${a.filter(v=>v===x).length} times.`}},
+  ()=>{let x,y;do{x=rnd(1,12);y=rnd(1,12)}while(x===y||(x+y)%2);return {q:`Mean (average) of ${x} and ${y}?`,a:`${(x+y)/2}. ${x} + ${y} = ${x+y}, and ${x+y} ÷ 2 = ${(x+y)/2}.`}},
+  ()=>{let a;do{a=[rnd(1,12),rnd(1,12),rnd(1,12)]}while(sum(a)%3||new Set(a).size<2);return {q:`Mean (average) of ${a.join(", ")}?`,a:`${sum(a)/3}. ${a.join(" + ")} = ${sum(a)}, and ${sum(a)} ÷ 3 = ${sum(a)/3}.`}},
+  ()=>{const n=rnd(2,12);return {q:`Mean (average) of ${n}, ${n}, ${n}?`,a:`${n}. When every number is the same, the mean is that number.`}},
+  ()=>{const a=N12().slice(0,4);return {q:`Range of ${a.join(", ")}? (biggest minus smallest)`,a:`${Math.max(...a)-Math.min(...a)}. ${Math.max(...a)} - ${Math.min(...a)} = ${Math.max(...a)-Math.min(...a)}.`}},
+  ()=>{const b=rnd(3,8),o=rnd(40,99),a=shuffle([b,b+1,b+3,b+4,o]);return {q:`Which one is the outlier: ${a.join(", ")}?`,a:`${o}. It is far away from all the others.`}}];
 /* quick-check words: the question and the answer you are listening for */
 const WORDS=[["What is the mean?","The average: add them all up, then divide by how many there are."],["What is the median?","The middle number, once you line them up in order."],["What is the mode?","The answer that shows up the most."],["What is an outlier?","A number far away from all the others."],["What is another word for mean?","Average."],["To find the median, what do you do first?","Put the numbers in order, smallest to biggest."],["One crazy number gets added. Which one moves more: the mean or the median?","The mean. The median barely moves."],["New York and San Francisco have almost the same average. So what is different?","The spread: New York goes from 34° to 78°, San Francisco only from 52° to 63°."],["What is the range?","Biggest minus smallest. It shows how spread out the data is."]];
 /* the closet: [icon, name, kind, the temperature (°F) where it sits on the graph] */
@@ -627,11 +640,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
   function genQ(){const kind=T.kinds[rnd(0,T.kinds.length-1)];
     if(kind==="words"){let w,g=0;do{w=WORDS[rnd(0,WORDS.length-1)];g++}while(g<50&&cur&&cur.q===w[0]);return {pic:"",q:w[0],a:w[1]}}
     if(kind==="closet"){let it;do{it=CLOSET[rnd(0,CLOSET.length-1)]}while(cur&&cur.q.startsWith(it[1]));return {pic:it[0],q:`${it[1]}: New York, San Francisco, or both?`,a:CLOSET_WHY[it[2]]}}
-    const t=rnd(0,3);
-    if(t===0){const a=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3);return {pic:"",q:`Middle number of ${a.join(", ")}?`,a:`${sorted(a)[1]}. In order: ${sorted(a).join(", ")}. That middle number is the median.`}}
-    if(t===1){const [x,y,z]=shuffle([2,3,4,5,6,7,8,9]),a=shuffle([x,x,y,z]);return {pic:"",q:`Which number shows up the most: ${a.join(", ")}?`,a:`${x}. It is there twice. That is the mode.`}}
-    if(t===2){const x=rnd(1,6)*2,y=x+rnd(1,4)*2;return {pic:"",q:`Mean (average) of ${x} and ${y}?`,a:`${(x+y)/2}. ${x} + ${y} = ${x+y}, and half of that is ${(x+y)/2}.`}}
-    const b=rnd(20,26),o=rnd(85,99),a=shuffle([b,b+2,b+3,o]);return {pic:"",q:`Which one is the outlier: ${a.join(", ")}?`,a:`${o}. It is far away from the others.`}}
+    const g=QM[rnd(0,QM.length-1)]();return {pic:"",q:g.q,a:g.a}}
   const fmtT=()=>{$("qTimer").textContent=left>0?left:"Time!";$("qTimer").classList.toggle("over",left<=0)};
   function ask(name){clearInterval(tick);const ps=people();
     if(!name&&ps.length){const mn=Math.min(...ps.map(p=>T.asked[key(p)]||0)),pool=ps.filter(p=>(T.asked[key(p)]||0)===mn&&(!cur||ps.length<2||p.name!==cur.name));name=(pool[rnd(0,pool.length-1)]||ps[0]).name}
@@ -639,10 +648,10 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
     const parts=(name||"").trim().split(/\s+/).filter(Boolean),first=parts[0]||"Anyone";
     $("qName").textContent=parts.length>1?first+" "+parts[parts.length-1][0].toUpperCase()+".":first;$("qName").classList.add("called");
     $("qPic").textContent=cur.pic;$("qText").textContent=cur.q;$("qAns").textContent="";
-    ["qGood","qMiss","qShow"].forEach(i=>$(i).disabled=false);left=T.secs;fmtT();
+    $("qShow").disabled=false;["qGood","qMiss"].forEach(i=>$(i).disabled=true);left=T.secs;fmtT();
     tick=setInterval(()=>{left--;fmtT();if(left<=0)clearInterval(tick)},1000)}
-  function reveal(){if(!cur)return;clearInterval(tick);$("qAns").textContent=cur.a;["qGood","qMiss","qShow"].forEach(i=>$(i).disabled=true)}
-  function mark(ok){if(!cur)return;const c=cur;reveal();if(!c.name)return;const k=c.name.trim().toLowerCase();T.oral[k]=T.oral[k]||{ok:0,miss:0};T.oral[k][ok?"ok":"miss"]++;tsave();drawWho();
+  function reveal(){if(!cur)return;clearInterval(tick);$("qAns").textContent=cur.a;cur.shown=true;$("qShow").disabled=true;["qGood","qMiss"].forEach(i=>$(i).disabled=!!cur.marked)}
+  function mark(ok){if(!cur||!cur.shown||cur.marked)return;const c=cur;c.marked=true;["qGood","qMiss"].forEach(i=>$(i).disabled=true);if(!c.name)return;const k=c.name.trim().toLowerCase();T.oral[k]=T.oral[k]||{ok:0,miss:0};T.oral[k][ok?"ok":"miss"]++;tsave();drawWho();
     if(SHEET_URL)fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"oral",name:c.name,q:c.q,ok:ok?"yes":"no"})}).catch(()=>{})}
   $("qNext").addEventListener("click",()=>ask());$("qGood").addEventListener("click",()=>mark(true));$("qMiss").addEventListener("click",()=>mark(false));$("qShow").addEventListener("click",reveal);
   $("tWho").addEventListener("click",e=>{const b=e.target.closest("[data-ask]");if(b){ask(b.dataset.ask);$("qText").scrollIntoView({block:"center",behavior:"smooth"})}});
@@ -675,13 +684,13 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
     name=name||pickName();cCur={i:left[0],name,done:false,fresh:false};
     $("cName").textContent=shortName(name);$("cName").classList.add("called");$("cPic").textContent=CLOSET[cCur.i][0];
     $("cText").textContent=`${CLOSET[cCur.i][1]}: New York, San Francisco, or both?`;$("cAns").textContent="";
-    ["cGood","cMiss","cShow"].forEach(i=>$(i).disabled=false);cLeft=T.secs;cFmt();cTick=setInterval(()=>{cLeft--;cFmt();if(cLeft<=0)clearInterval(cTick)},1000);drawCloset()}
+    $("cShow").disabled=false;["cGood","cMiss"].forEach(i=>$(i).disabled=true);cLeft=T.secs;cFmt();cTick=setInterval(()=>{cLeft--;cFmt();if(cLeft<=0)clearInterval(cTick)},1000);drawCloset()}
   function cReveal(){if(!cCur||cCur.done)return;clearInterval(cTick);const [e,n,kind,t]=CLOSET[cCur.i];cCur.done=true;cCur.fresh=true;
     if(!T.cl.shown.includes(cCur.i))T.cl.shown.push(cCur.i);tsave();
     const why=kind==="cold"?"New York's winter months get that cold. San Francisco's coldest month is 52°.":kind==="hot"?"New York's July averages 78°. San Francisco never gets above 63°.":"Both cities have months in the 50s and 60s.";
     $("cAns").innerHTML=`<span class="${kind==="mild"?"y":"n"}">${kind==="mild"?"BOTH":"NEW YORK only"}</span>. You wear it around ${t}°. ${esc(why)}`;
-    ["cGood","cMiss","cShow"].forEach(i=>$(i).disabled=true);drawHook();drawCloset();cCur.fresh=false}
-  function cMark(ok){if(!cCur||cCur.done)return;const c=cCur;cReveal();if(!c.name)return;const k=c.name.trim().toLowerCase();T.oral[k]=T.oral[k]||{ok:0,miss:0};T.oral[k][ok?"ok":"miss"]++;tsave();drawWho();
+    $("cShow").disabled=true;["cGood","cMiss"].forEach(i=>$(i).disabled=false);drawHook();drawCloset();cCur.fresh=false}
+  function cMark(ok){if(!cCur||!cCur.done||cCur.marked)return;const c=cCur;c.marked=true;["cGood","cMiss"].forEach(i=>$(i).disabled=true);if(!c.name)return;const k=c.name.trim().toLowerCase();T.oral[k]=T.oral[k]||{ok:0,miss:0};T.oral[k][ok?"ok":"miss"]++;tsave();drawWho();
     if(SHEET_URL)fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"oral",name:c.name,q:"Closet: "+CLOSET[c.i][1],ok:ok?"yes":"no"})}).catch(()=>{})}
   function resetCloset(){clearInterval(cTick);T.cl=newCloset();tsave();cCur=null;["cName","cPic","cText","cTimer","cAns"].forEach(i=>$(i).textContent="");$("cName").textContent="Tap Next item to call on someone";$("cName").classList.remove("called");
     ["cGood","cMiss","cShow"].forEach(i=>$(i).disabled=true);$("cBigAns").hidden=true;drawHook();drawCloset()}

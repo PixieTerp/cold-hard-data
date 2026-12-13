@@ -419,9 +419,10 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
   <div class="tq">
     <h2>1. Hook: two cities, almost the same average. Same closet?</h2>
     <p class="note">The average temperature of each month, in °F. Each dot is one month (J = January, and so on).</p>
+    <p class="city">🌵 Las Vegas: where we live <span class="note">(green = July to now)</span></p><div id="hLV"></div>
     <p class="city">🗽 New York</p><div id="hNY"></div>
     <p class="city">🌉 San Francisco, California</p><div id="hSF"></div>
-    <div class="row" style="margin-top:8px"><button class="plain" id="hMean">Show the averages</button><button class="plain" id="hSpread">Show the spread</button></div>
+    <div class="row" style="margin-top:8px"><button class="plain" id="hMean">Show the averages</button><button class="plain" id="hSpread">Show the spread</button><button class="plain" id="hVegas">Compare to Las Vegas</button></div>
     <div id="hText"></div>
     <div class="closet">
       <h3>Closet sort</h3>
@@ -516,6 +517,8 @@ const DN=DRINKS.map(d=>d[0]);
 /* the hook: average temperature of each month, °F (NOAA 1991-2020 normals, rounded) */
 const MON=["J","F","M","A","M","J","J","A","S","O","N","D"];
 const NY=[34,36,43,54,63,72,78,76,69,58,48,39],SF=[52,54,56,56,58,60,60,62,63,62,57,53];
+/* Las Vegas (Harry Reid airport), NWS Las Vegas 1991-2020 normals, rounded. July to December = the months since the class got here. */
+const LV=[50,54,61,68,77,88,93,92,84,70,57,48],LV_HERE=[93,92,84,70,57,48];
 /* the closet: cold = you need it when a month averages under 45°, hot = over 70°, mild = in between */
 /* quick-check words: the question and the answer you are listening for */
 const WORDS=[["What is the mean?","The average: add them all up, then divide by how many there are."],["What is the median?","The middle number, once you line them up in order."],["What is the mode?","The answer that shows up the most."],["What is an outlier?","A number far away from all the others."],["What is another word for mean?","Average."],["To find the median, what do you do first?","Put the numbers in order, smallest to biggest."],["One crazy number gets added. Which one moves more: the mean or the median?","The mean. The median barely moves."],["New York and San Francisco have almost the same average. So what is different?","The spread: New York goes from 34° to 78°, San Francisco only from 52° to 63°."],["What is the range?","Biggest minus smallest. It shows how spread out the data is."]];
@@ -613,11 +616,12 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
     const p=misPick(dr);$("tMis").innerHTML=twoBar(p,false);$("tHonest").innerHTML=twoBar(p,true)}
   /* ----- the hook ----- */
   let hook={};
-  function drawHook(){[["hNY",NY,"ny"],["hSF",SF,"sf"]].forEach(([id,a,city])=>coldPlot($(id),a,{lo:30,hi:80,labels:MON,hit:hook.spread?[Math.min(...a),Math.max(...a)]:[],marks:hook.mean?{mean:Math.round(mean(a))}:null,icons:clIcons(city)}));
+  function drawHook(){[["hLV",LV,"lv"],["hNY",NY,"ny"],["hSF",SF,"sf"]].forEach(([id,a,city])=>coldPlot($(id),a,{lo:30,hi:100,labels:MON,hit:hook.spread?[Math.min(...a),Math.max(...a)]:city==="lv"?LV_HERE:[],marks:hook.mean?{mean:Math.round(mean(a))}:null,icons:city==="lv"?[]:clIcons(city)}));
     const r=a=>Math.max(...a)-Math.min(...a);
-    $("hText").innerHTML=(hook.mean?`<p class="stat">New York: ${Math.round(mean(NY))}° · San Francisco: ${Math.round(mean(SF))}° <small>Mean and average are the same thing. The two cities are only 2° apart.</small></p>`:"")+
-      (hook.spread?`<p class="stat">New York: ${Math.min(...NY)}° to ${Math.max(...NY)}° = ${r(NY)}° apart<br>San Francisco: ${Math.min(...SF)}° to ${Math.max(...SF)}° = ${r(SF)}° apart <small>Biggest minus smallest is called the range. It tells you how spread out the data is. The average hides it.</small></p>`:"")}
-  $("hMean").addEventListener("click",()=>{hook.mean=!hook.mean;drawHook()});$("hSpread").addEventListener("click",()=>{hook.spread=!hook.spread;drawHook()});
+    $("hText").innerHTML=(hook.mean?`<p class="stat">New York: ${Math.round(mean(NY))}° · San Francisco: ${Math.round(mean(SF))}° · Las Vegas: ${Math.round(mean(LV))}° <small>Mean and average are the same thing. New York and San Francisco are only 2° apart.</small></p>`:"")+
+      (hook.spread?`<p class="stat">New York: ${Math.min(...NY)}° to ${Math.max(...NY)}° = ${r(NY)}° apart<br>San Francisco: ${Math.min(...SF)}° to ${Math.max(...SF)}° = ${r(SF)}° apart<br>Las Vegas: ${Math.min(...LV)}° to ${Math.max(...LV)}° = ${r(LV)}° apart <small>Biggest minus smallest is called the range. It tells you how spread out the data is. The average hides it.</small></p>`:"")+
+      (hook.lv?`<div class="story"><b>Since July you lived from 93° down to 48°.</b> That is a 45° spread, as big as New York's.<br>San Francisco all year is like Las Vegas in November (57°). Would you wear shorts here in November? That is San Francisco's best month.<br>New York's hottest month (78°) is like our May (77°). New York's January (34°) is colder than any month here: our coldest is December, 48°.</div>`:"")}
+  $("hMean").addEventListener("click",()=>{hook.mean=!hook.mean;drawHook()});$("hSpread").addEventListener("click",()=>{hook.spread=!hook.spread;drawHook()});$("hVegas").addEventListener("click",()=>{hook.lv=!hook.lv;drawHook()});
   /* ----- out-loud questions ----- */
   let cur=null,left=T.secs,tick=null;
   function genQ(){const kind=T.kinds[rnd(0,T.kinds.length-1)];

@@ -58,6 +58,8 @@ Students can retry until right, so the score shows completion. The "1st try" col
 
 **Hook: two cities, almost the same average. Same closet?** The teacher screen shows the average temperature of each month for New York and San Francisco (NOAA 1991-2020 normals, rounded). Tap **Show the averages**: 56° and 58°, only 2° apart. Tap **Show the spread**: New York runs from 34° to 78° (44° apart), San Francisco from 52° to 63° (11° apart). Mean and average are the same word, so the average is not what is different. What is different is the spread (the range), and that is what decides the closet.
 
+**Las Vegas first.** The hook shows Las Vegas on top (NWS Las Vegas 1991-2020 normals, rounded), with July to December in green: the months the class has lived here. **Compare to Las Vegas** shows the talking points: since July they lived from 93° down to 48° (a 45° spread, as big as New York's); San Francisco all year is like Las Vegas in November (57°); New York's hottest month (78°) is like our May (77°). Las Vegas is a reference only: no closet icons land on it.
+
 **Closet sort (in the hook).** Tap **Next item**: the screen calls a student by name and shows a clothing item, "New York, San Francisco, or both?" with a countdown. Tap **Got it** or **Missed** (or just **Show answer**). The answer shows, and the icon lands on the graph at the temperature you would wear it: on the New York graph, and on the San Francisco graph too if the answer is both. The two closets below fill up as you go. When they are done, ask "Which city needs the bigger closet?" and tap **Show answer**: New York 9 items, San Francisco 3.
 
 - Cold gear (puffer coat, gloves, scarf, snow boots): New York only.

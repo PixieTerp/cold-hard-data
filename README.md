@@ -70,6 +70,10 @@ Students can retry until right, so the score shows completion. The "1st try" col
 
 **Marking:** Got it and Missed stay grey until you tap **Show answer**, so you can check the answer yourself before marking. This works the same in the closet sort.
 
+## Sessions
+
+`SESSIONS` (near the top of the script) holds the class times on a 24-hour clock: 9:10-9:50, 10:00-10:50 and 13:00-14:00. The teacher screen shows everyone who signed in today, but only students active in the current session (its class time plus 10 minutes on each side) are called on by **Next question** and **Next item**. Students from other sessions show faded. Tapping any name, faded or not, still calls that student. Outside class times, it calls on anyone active in the last hour.
+
 ## Why it is hard to cheat with AI
 
 - Dot plot, ordering, mean vs median and the bar graph are all drag and drop. The total is built by tapping each number, one at a time.

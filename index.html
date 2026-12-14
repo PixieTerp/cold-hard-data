@@ -155,6 +155,8 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
 .who div .tm{font:600 13px/1 Archivo,sans-serif;opacity:.9;margin-left:4px}
 .who div small{display:block;font:600 12px/1.3 Archivo,sans-serif;opacity:.95;margin-top:3px}
 .who div.flag{background:var(--bad)}.who div.soft{background:var(--org)}
+.who div.away{opacity:.38;filter:grayscale(.7)}
+.sess{font:800 16px/1.3 Archivo,sans-serif;color:var(--blue);margin:2px 0 6px}
 .who:empty::before{content:"Nobody yet. Go get them!";color:var(--mute);font-weight:700}
 .legend{font-size:14px;color:var(--mute);margin:4px 0 0}
 .count{font:900 clamp(34px,6vw,54px)/1 Archivo,sans-serif;color:var(--ok)}
@@ -426,9 +428,10 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
 <!-- ================= TEACHER SCREEN (?teacher) ================= -->
 <main class="wrap" id="teacher" hidden>
   <div class="box">
-    <h2>Who's in <span class="count" id="tCount">0</span></h2>
+    <h2>Who's in <span class="count" id="tCount">0</span> <span class="note" id="tToday"></span></h2>
+    <p class="sess" id="tSess"></p>
     <div class="who" id="tWho"></div>
-    <p class="legend">Newest first. Tap a name to call on that student. <b>S</b> = Sleep tab parts done (out of 6), <b>C</b> = Cold (out of 3), <b>D</b> = Drinks (out of 2). 🗳 = voted on Graph 2, 🔓 = typed the start code, ✅ = submitted. 🚩 red = took the AI bait. ⏱ orange = submitted in under 5 minutes, or missed 2+ out-loud questions. Signals, not proof.</p>
+    <p class="legend">Newest first. Faded = signed in earlier today, in another session: shown, but never called on automatically. Tap any name to call on that student. <b>S</b> = Sleep tab parts done (out of 6), <b>C</b> = Cold (out of 3), <b>D</b> = Drinks (out of 2). 🗳 = voted on Graph 2, 🔓 = typed the start code, ✅ = submitted. 🚩 red = took the AI bait. ⏱ orange = submitted in under 5 minutes, or missed 2+ out-loud questions. Signals, not proof.</p>
     <p id="tStatus" class="note" aria-live="polite"></p>
     <div class="row"><button id="newSession" class="plain">New session (clear the names)</button>
       <label class="row" style="font-weight:700;gap:6px"><input type="checkbox" id="tSeed" style="width:22px;height:22px"> Add the starter data (8 made-up answers)</label></div>
@@ -536,6 +539,7 @@ const SHEET_URL="https://script.google.com/macros/s/AKfycbyniun0Lb65pPsVMN7ejcvy
 const CODE_WORD="FROSTBITE";                // the start code: say it after the hook and the quick check. It unlocks Sleep, Cold, Drinks and Submit.
 /* The pixiemath.com code (BLIZZARD) only opens this page. It lives in Cloudflare, not here. */
 const SESSION_ACTIVITY="Session Activity 5";// the Canvas assignment name
+const SESSIONS=[["9:10","9:50"],["10:00","10:50"],["13:00","14:00"]]; // class times, 24-hour clock. Everyone from today shows; only students active in the current session get called on.
 const BAIT=/permafrost/i;                   // the hidden AI-bait word (see README)
 const DRINKS=[["Hot chocolate","☕"],["Iced coffee","🧊"],["Energy drink","⚡"],["Soda","🥤"],["Boba","🧋"],["Water","💧"]];   // the drink choices
 const MSK={sleep:6,temp:-40,drink:"Hot chocolate"};   // Ms. K's own answers. Her -40 is always in the Cold data.
@@ -633,11 +637,20 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
     subs.forEach(s=>{const p=m.get(key(s))||{name:s.name,cls:s.cls,time:s.time};p.sub=s;p.time=Math.max(+p.time||0,+s.time||0);m.set(key(s),p)});return [...m.values()].sort((a,b)=>(+b.time||0)-(+a.time||0))};
   const clock=ms=>ms?new Date(+ms).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"";
   const rows=()=>{const r=data.filter(d=>okSleep(+d.sleep)&&okTemp(+d.temp)).map(d=>({sleep:+d.sleep,temp:+d.temp,drink:d.drink}));return [{...MSK,msk:1},...r,...(T.seed?STARTER:[])]};
-  function drawWho(){const ps=people(),firsts=ps.map(p=>(p.name||"").trim().split(/\s+/)[0].toLowerCase());$("tCount").textContent=ps.length;
+  const toMin=t=>{const [h,m]=String(t).split(":").map(Number);return h*60+(m||0)};
+  const ampm=m=>{let h=Math.floor(m/60),mm=m%60;const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(mm).padStart(2,"0")+" "+ap};
+  /* the session we are in now: its class times plus 10 minutes on each side */
+  function curSession(){const d=new Date(),m=d.getHours()*60+d.getMinutes();for(const [a,b] of SESSIONS){if(m>=toMin(a)-10&&m<=toMin(b)+10)return {label:ampm(toMin(a))+" to "+ampm(toMin(b)),A:toMin(a)-10,B:toMin(b)+10}}return null}
+  function inSession(p){const t=+p.time||0;if(!t)return false;const s=curSession();if(!s)return Date.now()-t<3600000;
+    const d=new Date(t);if(d.toDateString()!==new Date().toDateString())return false;const m=d.getHours()*60+d.getMinutes();return m>=s.A&&m<=s.B}
+  const present=()=>people().filter(inSession);
+  function drawWho(){const all=people(),ps=[...all.filter(inSession),...all.filter(p=>!inSession(p))],firsts=ps.map(p=>(p.name||"").trim().split(/\s+/)[0].toLowerCase());
+    const nNow=all.filter(inSession).length,s=curSession();$("tCount").textContent=nNow;$("tToday").textContent=all.length>nNow?`(${all.length} today)`:"";
+    $("tSess").textContent=s?`This session: ${s.label}. Calling on these ${nNow} only.`:`No class time right now: calling on anyone active in the last hour (${nNow}).`;
     $("tWho").innerHTML=ps.map((p,i)=>{const parts=(p.name||"").trim().split(/\s+/).filter(Boolean),dup=firsts.filter(f=>f===firsts[i]).length>1;
       const nm=(parts[0]||"?")+(dup&&parts.length>1?" "+parts[parts.length-1][0].toUpperCase()+".":"");
       const bait=p.sub&&BAIT.test(p.sub.why||""),o=T.oral[key(p)]||{},miss=(o.miss||0)>=2,fast=(p.sub&&+p.sub.secs>0&&+p.sub.secs<300);
-      return `<div data-ask="${esc(p.name)}" class="${bait?"flag":fast||miss?"soft":""}">${bait?"🚩 ":fast?"⏱ ":miss?"⚠️ ":""}${esc(nm)}${p.vote?" 🗳":""}${+p.unlocked?" 🔓":""}${p.sub?" ✅":""} <span class="tm">${clock(p.time)}</span><small>S ${esc(p.s||"0/6")} · C ${esc(p.c||"0/3")} · D ${esc(p.d||"0/2")}${bait?" · took the AI bait":""}${fast?" · done in "+Math.round(p.sub.secs/60)+" min":""}${o.ok||o.miss?` · out loud ✓${o.ok||0} ✗${o.miss||0}`:""}</small></div>`}).join("");
+      return `<div data-ask="${esc(p.name)}" class="${bait?"flag":fast||miss?"soft":""}${inSession(p)?"":" away"}">${bait?"🚩 ":fast?"⏱ ":miss?"⚠️ ":""}${esc(nm)}${p.vote?" 🗳":""}${+p.unlocked?" 🔓":""}${p.sub?" ✅":""} <span class="tm">${clock(p.time)}</span><small>S ${esc(p.s||"0/6")} · C ${esc(p.c||"0/3")} · D ${esc(p.d||"0/2")}${bait?" · took the AI bait":""}${fast?" · done in "+Math.round(p.sub.secs/60)+" min":""}${o.ok||o.miss?` · out loud ✓${o.ok||0} ✗${o.miss||0}`:""}</small></div>`}).join("");
     $("tVotes").textContent=ps.filter(p=>p.vote).length;
     if(revealed)drawTally()}
   function drawTally(){const ps=people();$("tTally").innerHTML=VOTES.map(([k,t])=>{const n=ps.filter(p=>p.vote===k).length;return `<div class="${k===RIGHT_VOTE?"y":""}">${k===RIGHT_VOTE?"✓ ":""}${esc(t)}: ${n}</div>`}).join("")}
@@ -674,7 +687,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
     if(kind==="closet"){let it;do{it=CLOSET[rnd(0,CLOSET.length-1)]}while(cur&&cur.q.startsWith(it[1]));return {pic:it[0],q:`${it[1]}: New York, San Francisco, or both?`,a:CLOSET_WHY[it[2]]}}
     const g=QM[rnd(0,QM.length-1)]();return {pic:"",q:g.q,a:g.a}}
   const fmtT=()=>{$("qTimer").textContent=left>0?left:"Time!";$("qTimer").classList.toggle("over",left<=0)};
-  function ask(name){clearInterval(tick);const ps=people();
+  function ask(name){clearInterval(tick);const ps=present();
     if(!name&&ps.length){const mn=Math.min(...ps.map(p=>T.asked[key(p)]||0)),pool=ps.filter(p=>(T.asked[key(p)]||0)===mn&&(!cur||ps.length<2||p.name!==cur.name));name=(pool[rnd(0,pool.length-1)]||ps[0]).name}
     cur={...genQ(),name:name||""};if(name){const k=name.trim().toLowerCase();T.asked[k]=(T.asked[k]||0)+1;tsave()}
     const parts=(name||"").trim().split(/\s+/).filter(Boolean),first=parts[0]||"Anyone";
@@ -707,7 +720,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
     $("cNY").textContent=ny.map(i=>CLOSET[i][0]).join(" ");$("cSF").textContent=sf.map(i=>CLOSET[i][0]).join(" ");
     $("cNYn").textContent=ny.length;$("cSFn").textContent=sf.length;
     $("cNext").textContent=sh.length>=CLOSET.length?"All sorted ✓":"Next item";$("cNext").disabled=sh.length>=CLOSET.length&&!(cCur&&!cCur.done)}
-  function pickName(){const ps=people();if(!ps.length)return "";
+  function pickName(){const ps=present();if(!ps.length)return "";
     const mn=Math.min(...ps.map(p=>T.asked[key(p)]||0)),pool=ps.filter(p=>(T.asked[key(p)]||0)===mn&&(ps.length<2||p.name!==lastCalled));
     const name=(pool[rnd(0,pool.length-1)]||ps[0]).name,k=name.trim().toLowerCase();T.asked[k]=(T.asked[k]||0)+1;tsave();lastCalled=name;return name}
   const shortName=name=>{const parts=(name||"").trim().split(/\s+/).filter(Boolean),first=parts[0]||"Anyone";return parts.length>1?first+" "+parts[parts.length-1][0].toUpperCase()+".":first};
@@ -741,7 +754,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
       data=[{name:"Jordan Reyes",sleep:5,temp:27,drink:"Energy drink"},{name:"Mia Tran",sleep:8,temp:33,drink:"Boba"},{name:"DeShawn Cole",sleep:4,temp:15,drink:"Hot chocolate"},{name:"Ava Morales",sleep:7,temp:30,drink:"Iced coffee"}];
       $("tStatus").textContent="Demo names (not real students).";drawWho();if(sig!=="demo"){sig="demo";drawData()}return}
     if(!SHEET_URL){$("tStatus").textContent="No sheet connected yet (SHEET_URL is empty), so names and class answers can't show here. The graphs use Ms. K + the starter data.";drawWho();if(sig!=="none"){sig="none";drawData()}return}
-    try{const r=await fetch(SHEET_URL+"?live=1&hours=3&since="+(T.since||0)+"&dsince="+(T.dSince||0));const d=await r.json();live=d.live||[];subs=d.subs||[];data=d.data||[];
+    try{const r=await fetch(SHEET_URL+"?live=1&hours="+Math.max(1,Math.ceil((Date.now()-new Date().setHours(0,0,0,0))/3600000))+"&since="+(T.since||0)+"&dsince="+(T.dSince||0));const d=await r.json();live=d.live||[];subs=d.subs||[];data=d.data||[];
       $("tStatus").textContent=`Updated ${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})} · refreshes every 5 s`;drawWho();
       const s2=JSON.stringify(data.map(x=>[x.name,x.sleep,x.temp,x.drink]));if(s2!==sig){sig=s2;drawData()}}
     catch(e){$("tStatus").textContent="Couldn't reach the sheet. Trying again..."}}

@@ -539,7 +539,7 @@ const SHEET_URL="https://script.google.com/macros/s/AKfycbyniun0Lb65pPsVMN7ejcvy
 const CODE_WORD="FROSTBITE";                // the start code: say it after the hook and the quick check. It unlocks Sleep, Cold, Drinks and Submit.
 /* The pixiemath.com code (BLIZZARD) only opens this page. It lives in Cloudflare, not here. */
 const SESSION_ACTIVITY="Session Activity 5";// the Canvas assignment name
-const SESSIONS=[["9:10","9:50"],["10:00","10:50"],["13:00","14:00"]]; // class times, 24-hour clock. Everyone from today shows; only students active in the current session get called on.
+const SESSIONS=[["9:10","9:50"],["10:00","10:50"],["13:00","14:00"],["14:00","15:00"]]; // class times, 24-hour clock. Everyone from today shows; only students active in the current session get called on.
 const BAIT=/permafrost/i;                   // the hidden AI-bait word (see README)
 const DRINKS=[["Hot chocolate","☕"],["Iced coffee","🧊"],["Energy drink","⚡"],["Soda","🥤"],["Boba","🧋"],["Water","💧"]];   // the drink choices
 const MSK={sleep:6,temp:-40,drink:"Hot chocolate"};   // Ms. K's own answers. Her -40 is always in the Cold data.
@@ -640,9 +640,12 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
   const toMin=t=>{const [h,m]=String(t).split(":").map(Number);return h*60+(m||0)};
   const ampm=m=>{let h=Math.floor(m/60),mm=m%60;const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(mm).padStart(2,"0")+" "+ap};
   /* the session we are in now: its class times plus 10 minutes on each side */
-  function curSession(){const d=new Date(),m=d.getHours()*60+d.getMinutes();for(const [a,b] of SESSIONS){if(m>=toMin(a)-10&&m<=toMin(b)+10)return {label:ampm(toMin(a))+" to "+ampm(toMin(b)),A:toMin(a)-10,B:toMin(b)+10}}return null}
+  /* each session gets 10 extra minutes on each side, but never past the halfway point to the next or previous session */
+  function curSession(){const d=new Date(),m=d.getHours()*60+d.getMinutes(),S=SESSIONS.map(([a,b])=>[toMin(a),toMin(b)]).sort((x,y)=>x[0]-y[0]);
+    for(let i=0;i<S.length;i++){const [a,b]=S[i],A=i?Math.max(a-10,(S[i-1][1]+a)/2):a-10,B=i<S.length-1?Math.min(b+10,(b+S[i+1][0])/2):b+10;
+      if(m>=A&&m<B)return {label:ampm(a)+" to "+ampm(b),A,B}}return null}
   function inSession(p){const t=+p.time||0;if(!t)return false;const s=curSession();if(!s)return Date.now()-t<3600000;
-    const d=new Date(t);if(d.toDateString()!==new Date().toDateString())return false;const m=d.getHours()*60+d.getMinutes();return m>=s.A&&m<=s.B}
+    const d=new Date(t);if(d.toDateString()!==new Date().toDateString())return false;const m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;return m>=s.A&&m<s.B}
   const present=()=>people().filter(inSession);
   function drawWho(){const all=people(),ps=[...all.filter(inSession),...all.filter(p=>!inSession(p))],firsts=ps.map(p=>(p.name||"").trim().split(/\s+/)[0].toLowerCase());
     const nNow=all.filter(inSession).length,s=curSession();$("tCount").textContent=nNow;$("tToday").textContent=all.length>nNow?`(${all.length} today)`:"";

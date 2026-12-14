@@ -168,6 +168,25 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
 .timer.over{color:var(--bad)}
 .qfa{font:800 clamp(18px,3vw,26px)/1.25 Archivo,sans-serif;min-height:2.6em;margin:6px 0}
 .tbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.cheat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) repeat(2,minmax(0,.8fr));gap:8px;margin:8px 0 10px;text-align:left}
+.cs{background:var(--night);color:#fff;border-radius:12px;padding:8px 11px}
+.cs b{display:block;font:900 21px/1.15 Archivo,sans-serif;color:#ffc27a;letter-spacing:.5px}
+.cs b i{font-style:normal;font-weight:700;font-size:15px;color:#fff;letter-spacing:0}
+.cs span{display:block;font:800 17px/1.25 Archivo,sans-serif}
+.cs em{display:block;font:600 14px/1.3 Archivo,sans-serif;font-style:normal;color:#cfe3f5;margin-top:3px}
+.cs.sm{background:var(--bg);color:var(--ink);border:2px solid var(--line)}.cs.sm b{color:var(--blue)}.cs.sm span{font-size:15px}.cs.sm em{color:var(--mute)}
+@media(max-width:800px){.cheat{grid-template-columns:1fr 1fr}}
+.clgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.clgrid .clos{margin-bottom:8px}
+.closet .qf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"name name timer" "pic q q" "ans ans ans" "btn btn btn";align-items:center;column-gap:12px;text-align:left}
+.closet #cName{grid-area:name;justify-self:start;margin:0}.closet #cTimer{grid-area:timer;justify-self:end;font-size:clamp(36px,5vw,56px)}
+.closet #cPic{grid-area:pic;font-size:clamp(48px,6vw,70px)}.closet #cText{grid-area:q;font-size:clamp(20px,2.6vw,30px);margin:0}
+.closet #cAns{grid-area:ans;text-align:center;min-height:2.6em}.closet .tbtns{grid-area:btn;margin-top:4px}
+.closet h3 .note{font:600 13px/1.3 Archivo,sans-serif;margin-left:8px}
+.closet .story{font-size:15px;padding:10px 12px}.clgrid .clos .items{font-size:30px;min-height:40px}
+@media(max-width:800px){.clgrid{grid-template-columns:1fr}}
+#qBox .qfname.called{font-size:clamp(32px,5vw,60px)}#qBox .qfq{font-size:clamp(24px,3.6vw,40px)}#qBox .timer{font-size:clamp(44px,6.5vw,72px)}#qBox .qfa{font-size:clamp(16px,2.4vw,22px)}
+.qopts{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;margin-top:10px}.qopts .note{font-weight:700}
 .tbtns .nx{background:var(--ice);color:#fff;font-size:19px}.tbtns .gd{background:var(--ok);color:#fff;font-size:19px}.tbtns .ms{background:var(--bad);color:#fff;font-size:19px}
 .city{font:900 20px/1.2 Archivo,sans-serif;margin:12px 0 0}
 .icrow{position:relative;margin:6px 20px 0}
@@ -425,8 +444,15 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
     <div class="row" style="margin-top:8px"><button class="plain" id="hMean">Show the averages</button><button class="plain" id="hSpread">Show the spread</button><button class="plain" id="hVegas">Compare to Las Vegas</button></div>
     <div id="hText"></div>
     <div class="closet">
-      <h3>Closet sort</h3>
-      <p class="note">Call on someone: New York, San Francisco, or both? Then show the answer: the icon lands on the graph at the temperature you would wear it.</p>
+      <div class="cheat" aria-label="Formulas">
+        <div class="cs"><b>MEAN <i>= average</i></b><span>add them all up, then ÷ how many</span><em>2 + 4 + 9 = 15, 15 ÷ 3 = 5</em></div>
+        <div class="cs"><b>MEDIAN</b><span>line them up in order, take the middle</span><em>9, 2, 4 → 2, 4, 9 → 4</em></div>
+        <div class="cs"><b>MODE</b><span>the one that shows up the most</span><em>3, 7, 3, 5 → 3</em></div>
+        <div class="cs sm"><b>RANGE</b><span>biggest minus smallest</span><em>2, 4, 9 → 9 - 2 = 7</em></div>
+        <div class="cs sm"><b>OUTLIER</b><span>far away from the rest</span><em>4, 5, 6, 40 → 40</em></div>
+      </div>
+      <h3>Closet sort <span class="note">Call on someone, then Show answer: the icon lands on the graph at the temperature you wear it.</span></h3>
+      <div class="clgrid">
       <div class="qf">
         <div class="qfname" id="cName">Tap Next item to call on someone</div>
         <div class="qfpic" id="cPic"></div>
@@ -435,12 +461,13 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
         <div class="qfa" id="cAns"></div>
         <div class="tbtns"><button class="nx" id="cNext">Next item</button><button class="plain" id="cShow" disabled>Show answer</button><button class="gd" id="cGood" disabled>✓ Got it</button><button class="ms" id="cMiss" disabled>✗ Missed</button></div>
       </div>
-      <div class="two" style="margin-top:12px">
+      <div>
         <div class="clos"><span class="cnt" id="cNYn">0</span><b>🗽 New York closet</b><div class="items" id="cNY"></div></div>
         <div class="clos"><span class="cnt" id="cSFn">0</span><b>🌉 San Francisco closet</b><div class="items" id="cSF"></div></div>
-      </div>
-      <div class="story" style="margin-top:12px"><b style="font-size:1.1em;color:#fff">Which city needs the bigger closet? Why?</b> <button class="plain" id="cBigBtn" style="margin-left:8px">Show answer</button><div id="cBigAns" hidden style="margin-top:8px"></div></div>
+      <div class="story" style="margin-top:0"><b style="font-size:1.15em;color:#fff">Which city needs the bigger closet? Why?</b> <button class="plain" id="cBigBtn" style="margin-left:6px;min-height:36px;padding:6px 12px;font-size:14px">Show answer</button><div id="cBigAns" hidden style="margin-top:8px"></div></div>
       <p style="margin:10px 0 0"><button class="plain" id="cReset" style="font-size:13px;min-height:36px;padding:6px 12px">Start the closet over</button></p>
+      </div>
+      </div>
     </div>
   </div>
 
@@ -460,17 +487,23 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
     <div class="story" id="tFactBox" hidden><b>-40°F = -40°C</b><br>It is the one temperature where both thermometers show the same number.</div>
   </div>
 
-  <div class="box qf">
+  <div class="box qf" id="qBox">
     <h2>4. Quick check: call on someone</h2>
     <p class="note">Out loud or in chat. Tap Show answer, check it, then tap Got it or Missed.</p>
+    <div class="cheat" aria-label="Formulas">
+        <div class="cs"><b>MEAN <i>= average</i></b><span>add them all up, then ÷ how many</span><em>2 + 4 + 9 = 15, 15 ÷ 3 = 5</em></div>
+        <div class="cs"><b>MEDIAN</b><span>line them up in order, take the middle</span><em>9, 2, 4 → 2, 4, 9 → 4</em></div>
+        <div class="cs"><b>MODE</b><span>the one that shows up the most</span><em>3, 7, 3, 5 → 3</em></div>
+        <div class="cs sm"><b>RANGE</b><span>biggest minus smallest</span><em>2, 4, 9 → 9 - 2 = 7</em></div>
+        <div class="cs sm"><b>OUTLIER</b><span>far away from the rest</span><em>4, 5, 6, 40 → 40</em></div>
+      </div>
     <div class="qfname" id="qName">Tap Next to call on someone</div>
     <div class="qfpic" id="qPic"></div>
     <div class="qfq" id="qText">What is the median?</div>
     <div class="timer" id="qTimer">5</div>
     <div class="qfa" id="qAns"></div>
     <div class="tbtns"><button class="nx" id="qNext">Next question</button><button class="plain" id="qShow" disabled>Show answer</button><button class="gd" id="qGood" disabled>✓ Got it</button><button class="ms" id="qMiss" disabled>✗ Missed</button></div>
-    <div class="q" style="justify-items:center"><span class="lab note">Ask about:</span><div class="pick" id="qKinds" style="justify-content:center"><label><input type="checkbox" value="words"><span>Words: mean, median...</span></label><label><input type="checkbox" value="stats"><span>Quick math</span></label></div></div>
-    <div class="q" style="justify-items:center"><span class="lab note">Seconds to answer:</span><div class="pick" id="qSecs" style="justify-content:center"><label><input type="radio" name="qsecs" value="5"><span>5</span></label><label><input type="radio" name="qsecs" value="10"><span>10</span></label><label><input type="radio" name="qsecs" value="15"><span>15</span></label></div></div>
+    <div class="qopts"><span class="note">Ask about:</span><div class="pick" id="qKinds" style="justify-content:center"><label><input type="checkbox" value="words"><span>Words: mean, median...</span></label><label><input type="checkbox" value="stats"><span>Quick math</span></label></div><span class="note">Seconds:</span><div class="pick" id="qSecs" style="justify-content:center"><label><input type="radio" name="qsecs" value="5"><span>5</span></label><label><input type="radio" name="qsecs" value="10"><span>10</span></label><label><input type="radio" name="qsecs" value="15"><span>15</span></label></div></div>
   </div>
 
   <div class="wait">
@@ -696,7 +729,7 @@ if(QS.has("teacher")||location.hash.startsWith("#teacher")){
   $("cNext").addEventListener("click",()=>cAsk());$("cShow").addEventListener("click",cReveal);$("cGood").addEventListener("click",()=>cMark(true));$("cMiss").addEventListener("click",()=>cMark(false));
   let cArm=0;$("cReset").addEventListener("click",()=>{const b=$("cReset");if(Date.now()-cArm>4000){cArm=Date.now();b.textContent="Sure? Tap again";setTimeout(()=>{b.textContent="Start the closet over"},4000);return}cArm=0;b.textContent="Start the closet over";resetCloset()});
   $("cBigBtn").addEventListener("click",()=>{const nyN=CLOSET.length,sfN=CLOSET.filter((c,i)=>cityOf(i)==="both").length;
-    $("cBigAns").innerHTML=`<b>New York: ${nyN} items. San Francisco: ${sfN}.</b><br>Almost the same average (56° and 58°), but New York's months spread from 34° to 78°, and San Francisco's only from 52° to 63°. Bigger spread, bigger closet. The average alone doesn't tell you that.`;$("cBigAns").hidden=!$("cBigAns").hidden});
+    $("cBigAns").innerHTML=`<b>New York: ${nyN} items. San Francisco: ${sfN}.</b><br>Almost the same average (56° and 58°), but New York spreads from 34° to 78°, San Francisco only from 52° to 63°. Bigger spread, bigger closet.`;$("cBigAns").hidden=!$("cBigAns").hidden});
   $("newSession").addEventListener("click",resetCloset);
   $("newSession").addEventListener("click",()=>{T.since=Date.now();T.oral={};T.asked={};tsave();live=[];subs=[];revealed=false;$("tVoteWait").hidden=false;$("tRevealBox").hidden=true;drawWho();load()});   /* names only: the class data stays */
   let arm=0;$("dClear").addEventListener("click",()=>{const b=$("dClear");if(Date.now()-arm>4000){arm=Date.now();b.textContent="Sure? Tap again to empty the class data";setTimeout(()=>{b.textContent="Start with empty class data"},4000);return}

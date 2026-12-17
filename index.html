@@ -52,6 +52,8 @@ nav a.sub{background:#d7261e;color:#fff}nav a.sub.on{background:#9e1712;color:#f
 .q{margin:14px 0;display:grid;gap:6px}
 .q .lab{font-weight:600}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pm{min-width:56px;font-size:18px;padding:10px 12px}
+#pTemp{width:9em}
 input[type=number],input[type=text],textarea{font:16px Archivo,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
 input[type=number]{width:6em}textarea{width:100%;min-height:80px}
 input:focus-visible,textarea:focus-visible,button:focus-visible,nav a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -263,8 +265,8 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 60px}
         <div class="row"><input type="number" id="pSleep" min="0" max="16" step="1" inputmode="numeric"><span>hours</span></div>
         <span class="note">Whole number. Worked late? Put the real number.</span></div>
       <div class="q"><label class="lab" for="pTemp">2. What is the coldest temperature you have ever been in?</label>
-        <div class="row"><input type="number" id="pTemp" min="-80" max="70" step="1" inputmode="text"><span>°F</span></div>
-        <span class="note">Not sure? Give your best guess. Water freezes at 32°F. A cold Las Vegas winter night is around 30°F.</span></div>
+        <div class="row"><button type="button" id="pTempSign" class="pm" aria-label="Switch between negative and positive">+/−</button><input type="text" id="pTemp" inputmode="text" autocomplete="off" placeholder="like 25 or -5"><span>°F</span></div>
+        <span class="note">Below zero? Tap +/− to make it negative. Not sure? Give your best guess. Water freezes at 32°F. A cold Las Vegas winter night is around 30°F.</span></div>
       <div class="q"><span class="lab">3. Pick your winter drink</span><div class="pick" id="drinkPick"></div></div>
       <div class="center"><button id="imIn" class="bigbtn">I'M IN</button><p id="inMsg" class="fb" aria-live="polite"></p></div>
     </div>
@@ -775,7 +777,7 @@ $("drinkPick").innerHTML=DRINKS.map(([n,e])=>`<label><input type="radio" name="d
 $("votePick").innerHTML=VOTES.map(([k,t])=>`<label><input type="radio" name="vote" value="${k}"><span>${esc(t)}</span></label>`).join("");
 const clsName=()=>S.cls==="Other"?((S.clsOther||"").trim()?"Other: "+S.clsOther.trim():""):(S.cls||"");
 const signed=()=>!!((S.name||"").trim()&&clsName()&&S.sem);
-const num=v=>v===""||v==null?NaN:Number(v);
+const num=v=>{if(v==null)return NaN;v=String(v).trim().replace(/[\u2212\u2013\u2014]/g,"-").replace(/\s+/g,"");return v===""?NaN:Number(v)};
 
 /* ---------- talking to the sheet ---------- */
 const post=o=>SHEET_URL?fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}):Promise.resolve();
@@ -932,7 +934,7 @@ $("unlock").addEventListener("click",tryUnlock);$("code").addEventListener("keyd
 
 /* ---------- sign in and poll ---------- */
 function gate(){const j=!!S.joined;$("inBox").hidden=!j;$("imIn").hidden=j;$("startBox").hidden=!!S.unlocked;$("startFlow").hidden=!S.unlocked;
-  ["nm","pSleep","pTemp","clsOther"].forEach(i=>$(i).disabled=j);document.querySelectorAll('input[name="cls"],input[name="sem"],input[name="drink"]').forEach(i=>i.disabled=j)}
+  ["nm","pSleep","pTemp","pTempSign","clsOther"].forEach(i=>$(i).disabled=j);document.querySelectorAll('input[name="cls"],input[name="sem"],input[name="drink"]').forEach(i=>i.disabled=j)}
 function mountAll(){if(!S.snap)return;mountSleep();mountCold();mountDrinks()}
 $("imIn").addEventListener("click",async()=>{const m=$("inMsg");m.className="fb n";
   if(!signed()){m.textContent="Name, class and semester first.";return}
@@ -981,6 +983,7 @@ function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slic
   $("navSub").classList.toggle("locked",!S.unlocked);if(!S.submitted)$("navSub").textContent=(S.unlocked?"":"🔒 ")+"SUBMIT"}
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#teacher")){location.reload();return}unsel();route();scrollTo(0,0)});
 $("nm").value=S.name||"";$("why").value=S.why||"";$("clsOther").value=S.clsOther||"";
+$("pTempSign").addEventListener("click",()=>{const t=$("pTemp");let v=String(t.value).trim().replace(/[\u2212\u2013\u2014]/g,"-");t.value=v.startsWith("-")?v.slice(1):"-"+v;t.dispatchEvent(new Event("input",{bubbles:true}))});
 $("pSleep").value=S.sleep!=null?S.sleep:(S.pSleep||"");$("pTemp").value=S.temp!=null?S.temp:(S.pTemp||"");
 [["cls",S.cls],["sem",S.sem],["drink",S.drink]].forEach(([n,v])=>{const k=[...document.querySelectorAll(`input[name="${n}"]`)].find(x=>x.value===v);if(k)k.checked=true});
 gate();if(S.joined)mountAll();summary();showDone();route();
